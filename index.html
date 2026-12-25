@@ -329,9 +329,19 @@
   .sing-box textarea:focus { box-shadow: none; }
   .sing-box:focus-within { box-shadow: 0 0 0 4px var(--orb-1), 0 0 120px var(--orb-1); }
   .sing-box .btn { font-size: 15px; padding: 14px 22px; border-radius: 17px; }
+  .opts { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 14px 0 0; padding: 0; border: 0; }
+  .opt { display: flex; align-items: center; gap: 11px; min-height: 44px; padding: 9px 15px; border: 1px solid var(--border); border-radius: 16px; background: var(--bg-solid); color: var(--text); font-size: 13px; line-height: 1.4; text-align: left; cursor: pointer; }
+  .opt small { font-size: 12px; font-weight: 650; color: color-mix(in srgb, var(--warn) 55%, var(--text)); }
+  .opt input { appearance: none; flex: none; color: var(--text-dim); width: 36px; height: 21px; margin: 0; border: 1px solid currentColor; border-radius: 99px; background: radial-gradient(circle at 10px 50%, currentColor 6px, transparent 6.5px); cursor: pointer; }
+  .opt input:checked { border-color: var(--accent); background: radial-gradient(circle at 24px 50%, #fff 6px, transparent 6.5px), var(--accent); }
+  .opt input:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .opt:has(input:checked) { border-color: var(--accent); }
+  .card .opts { justify-content: flex-start; }
+  .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .sing-copy p { margin-top: 14px; font-size: 14px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
   @media (max-width: 620px) {
     .sing-box { flex-direction: column; align-items: stretch; }
+    .opts { flex-direction: column; }
     .singularity { grid-template-rows: minmax(210px, 1fr) auto; min-height: calc(100svh - 200px); }
   }
 
@@ -711,6 +721,10 @@
             <textarea id="heroPrompt" aria-label="Your rough prompt" rows="2" placeholder="write me something about our new product..."></textarea>
             <button class="btn btn-primary" id="btnHeroImprove">Improve it</button>
           </div>
+          <fieldset class="opts"><legend class="sr-only">Optional extras, off until you turn one on</legend>
+            <label class="opt"><input type="checkbox" role="switch" data-opt="say_no_first" /><span><strong>Say No First</strong> <small>weak, experimental</small><br />The AI asks you questions before it starts.</span></label>
+            <label class="opt"><input type="checkbox" role="switch" data-opt="metaception" /><span><strong>METACEPTION</strong> <small>weak, experimental</small><br />The AI improves the prompt again before it answers.</span></label>
+          </fieldset>
           <p id="singScore">Type, and watch your words take shape.</p>
         </div>
       </div>
@@ -822,10 +836,10 @@
                 </div>
               </div>
               <div id="combineDetails"></div>
-              <label class="row" style="margin-top:10px; min-height:32px; font-size:12.5px; cursor:pointer; flex-wrap:nowrap; align-items:flex-start;">
-                <input type="checkbox" id="metaEnding" style="accent-color:var(--accent); flex:none; margin-top:3px;" />
-                <span>End with <strong>METACEPTION</strong> (weak, experimental): ask the AI to improve this prompt again before it answers. It did not help in our first test, on a small AI model, so try it with a strong one.</span>
-              </label>
+              <fieldset class="opts"><legend class="sr-only">Optional extras, off until you turn one on</legend>
+                <label class="opt"><input type="checkbox" role="switch" data-opt="say_no_first" /><span><strong>Say No First</strong> <small>weak, experimental</small><br />The AI asks you questions before it starts.</span></label>
+                <label class="opt"><input type="checkbox" role="switch" data-opt="metaception" /><span><strong>METACEPTION</strong> <small>weak, experimental</small><br />The AI improves the prompt again before it answers.</span></label>
+              </fieldset>
             </div>
           </div>
 
@@ -1426,6 +1440,9 @@
     3: ["Needs test runs", "The published method runs and scores many versions, or uses a trained model or agent. This asks the AI to follow the same steps by hand. The paper's results do not carry over."],
     4: ["Weak, experimental", "Our own method, and still an experiment. Treat it as weak for now: no test of ours has shown it giving better results."]
   };
+  const OPT_IN = [
+    "say_no_first", "metaception"
+  ];
   const kindOf = (id) => KINDS[METHOD[id]?.kind] || ["Your engine", "Adds the instruction you wrote."];
   const sourceOf = (id) => { const s = METHOD[id]?.source; return !s ? "" : /^\d/.test(s) ? `https://arxiv.org/abs/${s}` : s; };
 
@@ -1628,6 +1645,7 @@
     enhancedPrompt: "",
     engineId: "meta_prompt",
     metaEnding: false,
+    sayNo: false,
     templateId: "clear_prompt",
     targetModel: "General LLM",
     combineMode: "AUTO",
@@ -1685,6 +1703,9 @@
     out.labSuites = rows(out.labSuites, ["title","strategy","seedPrompt","championPrompt"]);
     out.labRuns = rows(out.labRuns, ["title","strategy","seedPrompt","championPrompt"]);
     if (!TECHNIQUES.some(t => t.id === out.engineId) && !out.customEngines.some(e => e && e.id === out.engineId)) out.engineId = base.engineId;
+    // The weak, experimental methods are never on at launch. People turn them on themselves, each time.
+    out.metaEnding = out.sayNo = false;
+    if (OPT_IN.includes(out.engineId)) out.engineId = base.engineId;
     return out;
   }
 
@@ -2381,12 +2402,21 @@ void main(){
     return { block: `<agent_loop_contract>\n${lines.join("\n")}\n</agent_loop_contract>`, note: `Added ${m.short} loop contract (≤${state.agentMaxIter}x) + ${layerSet.length} context layer(s).` };
   }
 
-  // METACEPTION only makes sense as the last thing the AI reads. It is an engine, and an ending for any other engine.
-  const endsWithMeta = () => state.engineId === "metaception" || (state.metaEnding && state.engineId !== "say_no_first");
-  const META_NOTE = "Ended with METACEPTION (weak, experimental): the AI improves this prompt again and checks it before it answers.";
+  // METACEPTION and Say No First are the last thing the AI reads. Each is an engine, and a switch that works with any other engine.
+  // Only one can be on: one tells the AI to answer, the other tells it to refuse.
+  const optIn = () => OPT_IN.includes(state.engineId) ? state.engineId : state.sayNo ? "say_no_first" : state.metaEnding ? "metaception" : "";
+  function setOptIn(id, on) {
+    state.sayNo = on && id === "say_no_first";
+    state.metaEnding = on && id === "metaception";
+    if (OPT_IN.includes(state.engineId)) state.engineId = "meta_prompt";
+  }
+  const OPT_NOTE = {
+    metaception: "Ended with METACEPTION (weak, experimental): the AI improves this prompt again and checks it before it answers.",
+    say_no_first: "Ended with Say No First (weak, experimental): the AI asks you questions before it does the task."
+  };
 
   function compileClear(raw) {
-    const own = OWN_FORMAT.test(raw);
+    const own = OWN_FORMAT.test(raw), extra = optIn(), asks = extra === "say_no_first";
     const kind = taskKind(raw), comp = compressText(raw, state.saverLevel), loop = agentContract();
     const blanks = kind.blanks.filter(([, known]) => !known.test(raw)).map(([ask]) => `- ${ask}: [add]`);
     const rules = [...kind.rules, "If a fact is missing, write [needs input] instead of making it up."];
@@ -2394,18 +2424,18 @@ void main(){
     const parts = [`You are ${kind.role}.`, `## Task\n${comp.text || raw}`];
     const notes = [kind === ANY_TASK ? "Kept your words as the task and gave the model a role." : `Read this as a ${kind.name} request and gave the model a matching role.`];
     if (blanks.length) {
-      parts.push(`## Context\n${blanks.join("\n")}\n\n${own ? "Skip any line above that still says [add]. Do not fill it in or mention it." : "If an [add] above is still blank, ask me about it before you start."}`);
-      notes.push(`Added ${blanks.length} blank${blanks.length > 1 ? "s" : ""} for what your draft leaves out. ${own ? "Fill them in, or the model will skip them." : "Fill them in, or let the model ask you."}`);
+      parts.push(`## Context\n${blanks.join("\n")}\n\n${own && !asks ? "Skip any line above that still says [add]. Do not fill it in or mention it." : "If an [add] above is still blank, ask me about it before you start."}`);
+      notes.push(`Added ${blanks.length} blank${blanks.length > 1 ? "s" : ""} for what your draft leaves out. ${own && !asks ? "Fill them in, or the model will skip them." : "Fill them in, or let the model ask you."}`);
     }
-    if (state.engineId !== "meta_prompt" && state.engineId !== "metaception") { parts.push(`## Method\n${engineDirective(state.engineId)}`); notes.push(`Added the ${techById(state.engineId).name} method. ${kindOf(state.engineId)[1]}`); }
+    if (state.engineId !== "meta_prompt" && !OPT_IN.includes(state.engineId)) { parts.push(`## Method\n${engineDirective(state.engineId)}`); notes.push(`Added the ${techById(state.engineId).name} method. ${kindOf(state.engineId)[1]}`); }
     if (state.fewShot.length) { parts.push(`## Examples\n${state.fewShot.map(ex => `Input: ${ex.input.trim()}\nOutput: ${ex.output.trim()}`).join("\n\n")}`); notes.push(`Added ${state.fewShot.length} example(s).`); }
-    parts.push(`## Rules\n${rules.map(x => `- ${x}`).join("\n")}`, `## Output format\n${own ? "Follow every format, length, wording and language rule in the task exactly. Apply them to your whole reply. They win over anything else in this prompt." : kind.format}`);
+    parts.push(`## Rules\n${rules.map(x => `- ${x}`).join("\n")}`, `## Output format\n${own ? `Follow every format, length, wording and language rule in the task exactly. Apply them to ${asks ? "the finished work" : "your whole reply"}. They win over anything else in this prompt.` : kind.format}`);
     notes.push(own ? `Added ${rules.length} rules. Your draft sets its own format, so that comes first.` : `Added ${rules.length} rules and an output format.`);
     if (loop) { parts.push(loop.block); notes.push(loop.note); }
     parts.push(`## Before you answer\nCheck that ${own ? "your reply follows each rule in the task, one by one" : `${kind.check}, and that you followed every rule above`}. Fix any problem first.`);
     notes.push("Added a final check.");
-    if (endsWithMeta()) { parts.push(`## Read this last\n${METHOD.metaception.text}`); notes.push(META_NOTE); }
-    return { prompt: parts.join("\n\n"), changelog: notes, stackLabel: "Clear Prompt" };
+    if (extra) { parts.push(`## Read this last\n${METHOD[extra].text}`); notes.push(OPT_NOTE[extra]); }
+    return { prompt: parts.join("\n\n"), changelog: notes, stackLabel: "Clear Prompt", ending: extra ? parts.at(-1) : "" };
   }
 
   function compilePromptLocal(rawInput) {
@@ -2447,7 +2477,7 @@ void main(){
       changes.push("Injected explicit hard constraints & anti-fluff guardrails.");
     }
 
-    if (tags.has("REASONING") && primary.id !== "metaception") {
+    if (tags.has("REASONING") && !OPT_IN.includes(primary.id)) {
       blocks.push(`<method name="${primary.name}">\n${engineDirective(primary.id)}\n</method>`);
       changes.push(`Added the ${primary.name} method. ${kindOf(primary.id)[1]}`);
     }
@@ -2480,9 +2510,10 @@ void main(){
       changes.push(`Locked output format to ${tpl.title}.`);
     }
 
-    if (endsWithMeta()) { blocks.push(`<read_this_last>\n${METHOD.metaception.text}\n</read_this_last>`); changes.push(META_NOTE); }
+    const extra = optIn();
+    if (extra) { blocks.push(`<read_this_last>\n${METHOD[extra].text}\n</read_this_last>`); changes.push(OPT_NOTE[extra]); }
 
-    return { prompt: blocks.join("\n\n"), changelog: changes, stackLabel: syn.label };
+    return { prompt: blocks.join("\n\n"), changelog: changes, stackLabel: syn.label, ending: extra ? blocks.at(-1) : "" };
   }
 
   /* ==================== WORD-BY-WORD DIFF ==================== */
@@ -2775,7 +2806,10 @@ void main(){
       return;
     }
     const localDraft = compilePromptLocal(raw);
-    const sysMsg = `You are a frontier prompt, agent, loop, and context engineer. Rewrite the user's draft prompt. Do not carry out the task in it. Build this method into the prompt:\n\n${techById(state.engineId).name}: ${engineDirective(state.engineId)}\n\nUse the "${templateById(state.templateId).title}" layout, shown here on the same draft:\n\n${localDraft.prompt}\n\nKeep the user's meaning. Mark anything only they know as [add]. Return only the rewritten prompt.`;
+    // The ending speaks to the AI that will do the task, so the AI that rewrites the prompt never sees it. It is added to the result.
+    const ending = localDraft.ending, layout = ending ? localDraft.prompt.slice(0, -ending.length).trimEnd() : localDraft.prompt;
+    const engine = OPT_IN.includes(state.engineId) ? "meta_prompt" : state.engineId;
+    const sysMsg = `You are a frontier prompt, agent, loop, and context engineer. Rewrite the user's draft prompt. Do not carry out the task in it. Build this method into the prompt:\n\n${techById(engine).name}: ${engineDirective(engine)}\n\nUse the "${templateById(state.templateId).title}" layout, shown here on the same draft:\n\n${layout}\n\nKeep the user's meaning. Mark anything only they know as [add]. Return only the rewritten prompt.`;
     const ctrl = new AbortController();
     activeRunAbort = ctrl;
     const timeoutId = setTimeout(() => ctrl.abort(), 45000);
@@ -2801,7 +2835,7 @@ void main(){
         ? (data.content || []).filter(b => b.type === "text").map(b => b.text).join("\n\n").trim()
         : (data.choices?.[0]?.message?.content || "").trim();
       if (!text) throw new Error("Empty model response");
-      applyCompiledResult(text, [`Live ${prov.toUpperCase()} (${model}) upgrade`, ...localDraft.changelog], localDraft.stackLabel, "Live API");
+      applyCompiledResult(ending ? `${text}\n\n${ending}` : text, [`Live ${prov.toUpperCase()} (${model}) upgrade`, ...localDraft.changelog], localDraft.stackLabel, "Live API");
     } catch (err) {
       if (err.name === "AbortError") toast("API request cancelled or timed out.", "■");
       else {
@@ -2978,8 +3012,7 @@ void main(){
 
   function renderCombinePanel() {
     $$("#combineModeBtns [data-cmode]").forEach(b => b.classList.toggle("active", b.dataset.cmode === state.combineMode));
-    $("#metaEnding").checked = endsWithMeta();
-    $("#metaEnding").disabled = ["metaception", "say_no_first"].includes(state.engineId);
+    $$("[data-opt]").forEach(x => { x.checked = x.dataset.opt === optIn(); });
     $("#engineKind").textContent = kindOf(state.engineId)[1];
     const syn = resolveSynergy(state.engineId, $("#rawPrompt").value);
     const box = $("#combineDetails");
@@ -3911,7 +3944,11 @@ void main(){
     $("#rawPrompt").oninput = () => { syncLiveMetrics(); renderCombinePanel(); saveState(); };
     $("#enhancedPrompt").oninput = () => { state.enhancedPrompt = $("#enhancedPrompt").value; syncLiveMetrics(); saveState(); };
     $("#selEngine").onchange = (e) => { state.engineId = e.target.value; renderCombinePanel(); saveState(); };
-    $("#metaEnding").onchange = (e) => { state.metaEnding = e.target.checked; saveState(); };
+    $$("[data-opt]").forEach(x => x.onchange = () => {
+      setOptIn(x.dataset.opt, x.checked);
+      renderSelects(); renderCombinePanel(); saveState();
+      if ($("#enhancedPrompt").value.trim()) toast("Improve your prompt again to use this change.", "✦");
+    });
     $("#selTemplate").onchange = (e) => { state.templateId = e.target.value; saveState(); };
     $("#selTarget").onchange = (e) => { state.targetModel = e.target.value; saveState(); };
     $("#extraConstraint").oninput = (e) => { state.extraConstraint = e.target.value; saveState(); };

@@ -89,18 +89,31 @@ test('lessons agree with the papers', () => {
   assert.match(lesson('lp_dgm'), /even if it scores lower/);
 });
 
-test('METACEPTION is always the last thing the AI reads', () => {
+test('METACEPTION and Say No First are off unless someone turns one on, and then come last', () => {
+  const text = { metaception: lib.METHOD.metaception.text, say_no_first: lib.METHOD.say_no_first.text }, off = { metaEnding: false, sayNo: false, agentMode: 'OFF' };
+  const has = out => Object.keys(text).filter(k => out.includes(text[k]));
   for (const templateId of ['clear_prompt', 'architectural_xml']) {
-    const text = lib.METHOD.metaception.text;
-    for (const id of ['metaception', 'cove']) {
-      const out = make(id, { templateId, metaEnding: id === 'cove', agentMode: 'PLAN_ACT_VERIFY' });
-      assert.equal(out.split(text).length, 2, 'once');
-      assert.ok(out.trimEnd().replace(/\n<\/read_this_last>$/, '').endsWith(text), `${id} in ${templateId}`);
+    assert.deepEqual(has(make('meta_prompt', { ...off, templateId })), []);
+    for (const [id, more, want] of [['metaception', {}, 'metaception'], ['say_no_first', {}, 'say_no_first'], ['cove', { metaEnding: true }, 'metaception'], ['cove', { sayNo: true }, 'say_no_first'], ['say_no_first', { metaEnding: true }, 'say_no_first']]) {
+      const out = make(id, { ...off, templateId, agentMode: 'PLAN_ACT_VERIFY', ...more });
+      assert.deepEqual(has(out), [want], 'only one, because one says to answer and the other to refuse');
+      assert.equal(out.split(text[want]).length, 2, 'once');
+      assert.ok(out.trimEnd().replace(/\n<\/read_this_last>$/, '').endsWith(text[want]), `${id} in ${templateId}`);
     }
   }
-  assert.ok(!make('cove', { metaEnding: false, agentMode: 'OFF' }).includes('improved automatically'));
-  assert.ok(!make('say_no_first', { metaEnding: true }).includes('improved automatically'), 'it would tell the AI both to answer and to refuse');
-  state.metaEnding = false;
+  Object.assign(state, off);
+});
+
+test('neither is on at launch, even after it was used last time', () => {
+  const load = vm.runInNewContext(`const localStorage = { getItem: () => null };
+    ${between('  const TECHNIQUES = [', '  /* ==================== PERSISTENCE')}
+    ${between('  const defaultState = ', '  let state = (() => {')}
+    sanitizeLoadedState`, { DEFAULT_SKILLS: [], DEFAULT_CASES: [], DEFAULT_MODELS: {}, OLD_DEFAULTS: [], uid: () => 'x' });
+  for (const saved of [null, { metaEnding: true }, { sayNo: true }, { engineId: 'metaception' }, { engineId: 'say_no_first' }]) {
+    const s = load(saved);
+    assert.deepEqual([s.metaEnding, s.sayNo, s.engineId], [false, false, 'meta_prompt']);
+  }
+  assert.equal(load({ engineId: 'cove' }).engineId, 'cove', 'other engines are remembered');
 });
 
 test('Say No First refuses, challenges answers and has a way out', () => says('say_no_first', /^Start by saying no\./, /up to three questions/, /wait for my answers/, /Challenge my answers/, /Yes, ready/, /go anyway/));
