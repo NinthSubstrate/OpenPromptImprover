@@ -1,0 +1,955 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/tjno0raIUofB2J6nO/grYvPR7Vo</id>
+  <title>arXiv Query: search_query=&amp;id_list=2311.04205,2309.06275,2311.16054,2311.11482,2310.01798,2308.07702,2311.10054,2305.14688,2402.03620,2404.13076,2406.06608,2312.16171,2311.04155,2303.17651,2309.16797,2211.01910,2311.11829,2307.11760,2404.18796,2306.05685,2110.14168,2311.07911,2210.09261,2402.10949,2401.03729,2310.11324&amp;start=0&amp;max_results=40</title>
+  <updated>2026-12-25T12:02:51Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=&amp;start=0&amp;max_results=40&amp;id_list=2311.04205,2309.06275,2311.16054,2311.11482,2310.01798,2308.07702,2311.10054,2305.14688,2402.03620,2404.13076,2406.06608,2312.16171,2311.04155,2303.17651,2309.16797,2211.01910,2311.11829,2307.11760,2404.18796,2306.05685,2110.14168,2311.07911,2210.09261,2402.10949,2401.03729,2310.11324" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>40</opensearch:itemsPerPage>
+  <opensearch:totalResults>26</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2402.10949v2</id>
+    <title>The Unreasonable Effectiveness of Eccentric Automatic Prompts</title>
+    <updated>2024-02-20T15:03:00Z</updated>
+    <link href="https://arxiv.org/abs/2402.10949v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2402.10949v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Large Language Models (LLMs) have demonstrated remarkable problem-solving and basic mathematics abilities. However, their efficacy is highly contingent on the formulation of the prompt. This study endeavors to quantify the influence of incorporating "positive thinking" into the system message of the prompt, then compare that to systematic prompt optimization. We assess the performance of 60 combinations of system message snippets, tested with and without Chain of Thought prompting, across three models with parameters ranging from 7 to 70 billion on the GSM8K dataset. Our findings reveal that results do not universally generalize across models. In most instances, the inclusion of "positive thinking" prompts positively affected model performance. Notably, however, Llama2-70B exhibited an exception when not utilizing Chain of Thought, as the optimal system message was found to be none at all. Given the combinatorial complexity, and thus computation time, of experimenting with hand-tuning prompts for large black-box models, we then compared the performance of the best "positive thinking" prompt against the output of systematic prompt optimization. We show that employing an automated prompt optimizer emerges as the most effective method for enhancing performance, even when working with smaller open-source models. Additionally, our findings reveal that the highest-scoring, automatically-optimized prompt exhibits a degree of peculiarity far beyond expectations.</summary>
+    <category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-02-09T22:48:45Z</published>
+    <arxiv:primary_category term="cs.CL"/>
+    <author>
+      <name>Rick Battle</name>
+    </author>
+    <author>
+      <name>Teja Gollapudi</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2311.07911v1</id>
+    <title>Instruction-Following Evaluation for Large Language Models</title>
+    <updated>2023-11-14T05:13:55Z</updated>
+    <link href="https://arxiv.org/abs/2311.07911v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2311.07911v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>One core capability of Large Language Models (LLMs) is to follow natural language instructions. However, the evaluation of such abilities is not standardized: Human evaluations are expensive, slow, and not objectively reproducible, while LLM-based auto-evaluation is potentially biased or limited by the ability of the evaluator LLM. To overcome these issues, we introduce Instruction-Following Eval (IFEval) for large language models. IFEval is a straightforward and easy-to-reproduce evaluation benchmark. It focuses on a set of "verifiable instructions" such as "write in more than 400 words" and "mention the keyword of AI at least 3 times". We identified 25 types of those verifiable instructions and constructed around 500 prompts, with each prompt containing one or more verifiable instructions. We show evaluation results of two widely available LLMs on the market. Our code and data can be found at https://github.com/google-research/google-research/tree/master/instruction_following_eval</summary>
+    <category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2023-11-14T05:13:55Z</published>
+    <arxiv:primary_category term="cs.CL"/>
+    <author>
+      <name>Jeffrey Zhou</name>
+    </author>
+    <author>
+      <name>Tianjian Lu</name>
+    </author>
+    <author>
+      <name>Swaroop Mishra</name>
+    </author>
+    <author>
+      <name>Siddhartha Brahma</name>
+    </author>
+    <author>
+      <name>Sujoy Basu</name>
+    </author>
+    <author>
+      <name>Yi Luan</name>
+    </author>
+    <author>
+      <name>Denny Zhou</name>
+    </author>
+    <author>
+      <name>Le Hou</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2309.16797v1</id>
+    <title>Promptbreeder: Self-Referential Self-Improvement Via Prompt Evolution</title>
+    <updated>2023-09-28T19:01:07Z</updated>
+    <link href="https://arxiv.org/abs/2309.16797v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2309.16797v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Popular prompt strategies like Chain-of-Thought Prompting can dramatically improve the reasoning abilities of Large Language Models (LLMs) in various domains. However, such hand-crafted prompt-strategies are often sub-optimal. In this paper, we present Promptbreeder, a general-purpose self-referential self-improvement mechanism that evolves and adapts prompts for a given domain. Driven by an LLM, Promptbreeder mutates a population of task-prompts, and subsequently evaluates them for fitness on a training set. Crucially, the mutation of these task-prompts is governed by mutation-prompts that the LLM generates and improves throughout evolution in a self-referential way. That is, Promptbreeder is not just improving task-prompts, but it is also improving the mutationprompts that improve these task-prompts. Promptbreeder outperforms state-of-the-art prompt strategies such as Chain-of-Thought and Plan-and-Solve Prompting on commonly used arithmetic and commonsense reasoning benchmarks. Furthermore, Promptbreeder is able to evolve intricate task-prompts for the challenging problem of hate speech classification.</summary>
+    <category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.NE" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2023-09-28T19:01:07Z</published>
+    <arxiv:primary_category term="cs.CL"/>
+    <author>
+      <name>Chrisantha Fernando</name>
+    </author>
+    <author>
+      <name>Dylan Banarse</name>
+    </author>
+    <author>
+      <name>Henryk Michalewski</name>
+    </author>
+    <author>
+      <name>Simon Osindero</name>
+    </author>
+    <author>
+      <name>Tim Rocktäschel</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2406.06608v6</id>
+    <title>The Prompt Report: A Systematic Survey of Prompt Engineering Techniques</title>
+    <updated>2025-02-26T18:59:01Z</updated>
+    <link href="https://arxiv.org/abs/2406.06608v6" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2406.06608v6" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Generative Artificial Intelligence (GenAI) systems are increasingly being deployed across diverse industries and research domains. Developers and end-users interact with these systems through the use of prompting and prompt engineering. Although prompt engineering is a widely adopted and extensively researched area, it suffers from conflicting terminology and a fragmented ontological understanding of what constitutes an effective prompt due to its relatively recent emergence. We establish a structured understanding of prompt engineering by assembling a taxonomy of prompting techniques and analyzing their applications. We present a detailed vocabulary of 33 vocabulary terms, a taxonomy of 58 LLM prompting techniques, and 40 techniques for other modalities. Additionally, we provide best practices and guidelines for prompt engineering, including advice for prompting state-of-the-art (SOTA) LLMs such as ChatGPT. We further present a meta-analysis of the entire literature on natural language prefix-prompting. As a culmination of these efforts, this paper presents the most comprehensive survey on prompt engineering to date.</summary>
+    <category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-06-06T18:10:11Z</published>
+    <arxiv:primary_category term="cs.CL"/>
+    <author>
+      <name>Sander Schulhoff</name>
+    </author>
+    <author>
+      <name>Michael Ilie</name>
+    </author>
+    <author>
+      <name>Nishant Balepur</name>
+    </author>
+    <author>
+      <name>Konstantine Kahadze</name>
+    </author>
+    <author>
+      <name>Amanda Liu</name>
+    </author>
+    <author>
+      <name>Chenglei Si</name>
+    </author>
+    <author>
+      <name>Yinheng Li</name>
+    </author>
+    <author>
+      <name>Aayush Gupta</name>
+    </author>
+    <author>
+      <name>HyoJung Han</name>
+    </author>
+    <author>
+      <name>Sevien Schulhoff</name>
+    </author>
+    <author>
+      <name>Pranav Sandeep Dulepet</name>
+    </author>
+    <author>
+      <name>Saurav Vidyadhara</name>
+    </author>
+    <author>
+      <name>Dayeon Ki</name>
+    </author>
+    <author>
+      <name>Sweta Agrawal</name>
+    </author>
+    <author>
+      <name>Chau Pham</name>
+    </author>
+    <author>
+      <name>Gerson Kroiz</name>
+    </author>
+    <author>
+      <name>Feileen Li</name>
+    </author>
+    <author>
+      <name>Hudson Tao</name>
+    </author>
+    <author>
+      <name>Ashay Srivastava</name>
+    </author>
+    <author>
+      <name>Hevander Da Costa</name>
+    </author>
+    <author>
+      <name>Saloni Gupta</name>
+    </author>
+    <author>
+      <name>Megan L. Rogers</name>
+    </author>
+    <author>
+      <name>Inna Goncearenco</name>
+    </author>
+    <author>
+      <name>Giuseppe Sarli</name>
+    </author>
+    <author>
+      <name>Igor Galynker</name>
+    </author>
+    <author>
+      <name>Denis Peskoff</name>
+    </author>
+    <author>
+      <name>Marine Carpuat</name>
+    </author>
+    <author>
+      <name>Jules White</name>
+    </author>
+    <author>
+      <name>Shyamal Anadkat</name>
+    </author>
+    <author>
+      <name>Alexander Hoyle</name>
+    </author>
+    <author>
+      <name>Philip Resnik</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2211.01910v2</id>
+    <title>Large Language Models Are Human-Level Prompt Engineers</title>
+    <updated>2023-03-10T17:20:17Z</updated>
+    <link href="https://arxiv.org/abs/2211.01910v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2211.01910v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>By conditioning on natural language instructions, large language models (LLMs) have displayed impressive capabilities as general-purpose computers. However, task performance depends significantly on the quality of the prompt used to steer the model, and most effective prompts have been handcrafted by humans. Inspired by classical program synthesis and the human approach to prompt engineering, we propose Automatic Prompt Engineer (APE) for automatic instruction generation and selection. In our method, we treat the instruction as the "program," optimized by searching over a pool of instruction candidates proposed by an LLM in order to maximize a chosen score function. To evaluate the quality of the selected instruction, we evaluate the zero-shot performance of another LLM following the selected instruction. Experiments on 24 NLP tasks show that our automatically generated instructions outperform the prior LLM baseline by a large margin and achieve better or comparable performance to the instructions generated by human annotators on 19/24 tasks. We conduct extensive qualitative and quantitative analyses to explore the performance of APE. We show that APE-engineered prompts can be applied to steer models toward truthfulness and/or informativeness, as well as to improve few-shot learning performance by simply prepending them to standard in-context learning prompts. Please check out our webpage at https://sites.google.com/view/automatic-prompt-engineer.</summary>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2022-11-03T15:43:03Z</published>
+    <arxiv:primary_category term="cs.LG"/>
+    <author>
+      <name>Yongchao Zhou</name>
+    </author>
+    <author>
+      <name>Andrei Ioan Muresanu</name>
+    </author>
+    <author>
+      <name>Ziwen Han</name>
+    </author>
+    <author>
+      <name>Keiran Paster</name>
+    </author>
+    <author>
+      <name>Silviu Pitis</name>
+    </author>
+    <author>
+      <name>Harris Chan</name>
+    </author>
+    <author>
+      <name>Jimmy Ba</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2311.04205v2</id>
+    <title>Rephrase and Respond: Let Large Language Models Ask Better Questions for Themselves</title>
+    <updated>2024-04-18T23:49:56Z</updated>
+    <link href="https://arxiv.org/abs/2311.04205v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2311.04205v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Misunderstandings arise not only in interpersonal communication but also between humans and Large Language Models (LLMs). Such discrepancies can make LLMs interpret seemingly unambiguous questions in unexpected ways, yielding incorrect responses. While it is widely acknowledged that the quality of a prompt, such as a question, significantly impacts the quality of the response provided by LLMs, a systematic method for crafting questions that LLMs can better comprehend is still underdeveloped. In this paper, we present a method named `Rephrase and Respond' (RaR), which allows LLMs to rephrase and expand questions posed by humans and provide responses in a single prompt. This approach serves as a simple yet effective prompting method for improving performance. We also introduce a two-step variant of RaR, where a rephrasing LLM first rephrases the question and then passes the original and rephrased questions together to a different responding LLM. This facilitates the effective utilization of rephrased questions generated by one LLM with another. Our experiments demonstrate that our methods significantly improve the performance of different models across a wide range to tasks. We further provide a comprehensive comparison between RaR and the popular Chain-of-Thought (CoT) methods, both theoretically and empirically. We show that RaR is complementary to CoT and can be combined with CoT to achieve even better performance. Our work not only contributes to enhancing LLM performance efficiently and effectively but also sheds light on a fair evaluation of LLM capabilities. Data and codes are available at https://github.com/uclaml/Rephrase-and-Respond.</summary>
+    <category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2023-11-07T18:43:34Z</published>
+    <arxiv:comment>25 pages, 7 figures, 22 tables</arxiv:comment>
+    <arxiv:primary_category term="cs.CL"/>
+    <author>
+      <name>Yihe Deng</name>
+    </author>
+    <author>
+      <name>Weitong Zhang</name>
+    </author>
+    <author>
+      <name>Zixiang Chen</name>
+    </author>
+    <author>
+      <name>Quanquan Gu</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2311.10054v3</id>
+    <title>When "A Helpful Assistant" Is Not Really Helpful: Personas in System Prompts Do Not Improve Performances of Large Language Models</title>
+    <updated>2024-10-09T15:44:36Z</updated>
+    <link href="https://arxiv.org/abs/2311.10054v3" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2311.10054v3" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Prompting serves as the major way humans interact with Large Language Models (LLM). Commercial AI systems commonly define the role of the LLM in system prompts. For example, ChatGPT uses ``You are a helpful assistant'' as part of its default system prompt. Despite current practices of adding personas to system prompts, it remains unclear how different personas affect a model's performance on objective tasks. In this study, we present a systematic evaluation of personas in system prompts. We curate a list of 162 roles covering 6 types of interpersonal relationships and 8 domains of expertise. Through extensive analysis of 4 popular families of LLMs and 2,410 factual questions, we demonstrate that adding personas in system prompts does not improve model performance across a range of questions compared to the control setting where no persona is added. Nevertheless, further analysis suggests that the gender, type, and domain of the persona can all influence the resulting prediction accuracies. We further experimented with a list of persona search strategies and found that, while aggregating results from the best persona for each question significantly improves prediction accuracy, automatically identifying the best persona is challenging, with predictions often performing no better than random selection. Overall, our findings suggest that while adding a persona may lead to performance gains in certain settings, the effect of each persona can be largely random. Code and data are available at https://github.com/Jiaxin-Pei/Prompting-with-Social-Roles.</summary>
+    <category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.CY" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.HC" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2023-11-16T17:48:55Z</published>
+    <arxiv:comment>Accepted by Findings of EMNLP 2024</arxiv:comment>
+    <arxiv:primary_category term="cs.CL"/>
+    <author>
+      <name>Mingqian Zheng</name>
+    </author>
+    <author>
+      <name>Jiaxin Pei</name>
+    </author>
+    <author>
+      <name>Lajanugen Logeswaran</name>
+    </author>
+    <author>
+      <name>Moontae Lee</name>
+    </author>
+    <author>
+      <name>David Jurgens</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2311.16054v5</id>
+    <title>Metric Space Magnitude for Evaluating the Diversity of Latent Representations</title>
+    <updated>2025-01-15T12:57:47Z</updated>
+    <link href="https://arxiv.org/abs/2311.16054v5" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2311.16054v5" rel="related" type="application/pdf" title="pdf"/>
+    <summary>The magnitude of a metric space is a novel invariant that provides a measure of the 'effective size' of a space across multiple scales, while also capturing numerous geometrical properties, such as curvature, density, or entropy. We develop a family of magnitude-based measures of the intrinsic diversity of latent representations, formalising a novel notion of dissimilarity between magnitude functions of finite metric spaces. Our measures are provably stable under perturbations of the data, can be efficiently calculated, and enable a rigorous multi-scale characterisation and comparison of latent representations. We show their utility and superior performance across different domains and tasks, including (i) the automated estimation of diversity, (ii) the detection of mode collapse, and (iii) the evaluation of generative models for text, image, and graph data.</summary>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="math.GT" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="stat.ML" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2023-11-27T18:19:07Z</published>
+    <arxiv:comment>Accepted at the 38th Conference on Neural Information Processing Systems (NeurIPS) 2024. The code for computing magnitude is available at https://github.com/aidos-lab/magnipy</arxiv:comment>
+    <arxiv:primary_category term="cs.LG"/>
+    <author>
+      <name>Katharina Limbeck</name>
+    </author>
+    <author>
+      <name>Rayna Andreeva</name>
+    </author>
+    <author>
+      <name>Rik Sarkar</name>
+    </author>
+    <author>
+      <name>Bastian Rieck</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2310.11324v2</id>
+    <title>Quantifying Language Models' Sensitivity to Spurious Features in Prompt Design or: How I learned to start worrying about prompt formatting</title>
+    <updated>2024-07-01T22:28:01Z</updated>
+    <link href="https://arxiv.org/abs/2310.11324v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2310.11324v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>As large language models (LLMs) are adopted as a fundamental component of language technologies, it is crucial to accurately characterize their performance. Because choices in prompt design can strongly influence model behavior, this design process is critical in effectively using any modern pre-trained generative language model. In this work, we focus on LLM sensitivity to a quintessential class of meaning-preserving design choices: prompt formatting. We find that several widely used open-source LLMs are extremely sensitive to subtle changes in prompt formatting in few-shot settings, with performance differences of up to 76 accuracy points when evaluated using LLaMA-2-13B. Sensitivity remains even when increasing model size, the number of few-shot examples, or performing instruction tuning. Our analysis suggests that work evaluating LLMs with prompting-based methods would benefit from reporting a range of performance across plausible prompt formats, instead of the currently-standard practice of reporting performance on a single format. We also show that format performance only weakly correlates between models, which puts into question the methodological validity of comparing models with an arbitrarily chosen, fixed prompt format. To facilitate systematic analysis we propose FormatSpread, an algorithm that rapidly evaluates a sampled set of plausible prompt formats for a given task, and reports the interval of expected performance without accessing model weights. Furthermore, we present a suite of analyses that characterize the nature of this sensitivity, including exploring the influence of particular atomic perturbations and the internal representation of particular formats.</summary>
+    <category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2023-10-17T15:03:30Z</published>
+    <arxiv:comment>ICLR 2024 Camera Ready version. With respect to the original submission, we added text generation experiments, plots of entire accuracy distributions for each task + stdev computations, and prompt length correlation with spread analysis</arxiv:comment>
+    <arxiv:primary_category term="cs.CL"/>
+    <author>
+      <name>Melanie Sclar</name>
+    </author>
+    <author>
+      <name>Yejin Choi</name>
+    </author>
+    <author>
+      <name>Yulia Tsvetkov</name>
+    </author>
+    <author>
+      <name>Alane Suhr</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2110.14168v2</id>
+    <title>Training Verifiers to Solve Math Word Problems</title>
+    <updated>2021-11-18T00:23:45Z</updated>
+    <link href="https://arxiv.org/abs/2110.14168v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2110.14168v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>State-of-the-art language models can match human performance on many tasks, but they still struggle to robustly perform multi-step mathematical reasoning. To diagnose the failures of current models and support research, we introduce GSM8K, a dataset of 8.5K high quality linguistically diverse grade school math word problems. We find that even the largest transformer models fail to achieve high test performance, despite the conceptual simplicity of this problem distribution. To increase performance, we propose training verifiers to judge the correctness of model completions. At test time, we generate many candidate solutions and select the one ranked highest by the verifier. We demonstrate that verification significantly improves performance on GSM8K, and we provide strong empirical evidence that verification scales more effectively with increased data than a finetuning baseline.</summary>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2021-10-27T04:49:45Z</published>
+    <arxiv:primary_category term="cs.LG"/>
+    <author>
+      <name>Karl Cobbe</name>
+    </author>
+    <author>
+      <name>Vineet Kosaraju</name>
+    </author>
+    <author>
+      <name>Mohammad Bavarian</name>
+    </author>
+    <author>
+      <name>Mark Chen</name>
+    </author>
+    <author>
+      <name>Heewoo Jun</name>
+    </author>
+    <author>
+      <name>Lukasz Kaiser</name>
+    </author>
+    <author>
+      <name>Matthias Plappert</name>
+    </author>
+    <author>
+      <name>Jerry Tworek</name>
+    </author>
+    <author>
+      <name>Jacob Hilton</name>
+    </author>
+    <author>
+      <name>Reiichiro Nakano</name>
+    </author>
+    <author>
+      <name>Christopher Hesse</name>
+    </author>
+    <author>
+      <name>John Schulman</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2210.09261v1</id>
+    <title>Challenging BIG-Bench Tasks and Whether Chain-of-Thought Can Solve Them</title>
+    <updated>2022-10-17T17:08:26Z</updated>
+    <link href="https://arxiv.org/abs/2210.09261v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2210.09261v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>BIG-Bench (Srivastava et al., 2022) is a diverse evaluation suite that focuses on tasks believed to be beyond the capabilities of current language models. Language models have already made good progress on this benchmark, with the best model in the BIG-Bench paper outperforming average reported human-rater results on 65% of the BIG-Bench tasks via few-shot prompting. But on what tasks do language models fall short of average human-rater performance, and are those tasks actually unsolvable by current language models?
+  In this work, we focus on a suite of 23 challenging BIG-Bench tasks which we call BIG-Bench Hard (BBH). These are the task for which prior language model evaluations did not outperform the average human-rater. We find that applying chain-of-thought (CoT) prompting to BBH tasks enables PaLM to surpass the average human-rater performance on 10 of the 23 tasks, and Codex (code-davinci-002) to surpass the average human-rater performance on 17 of the 23 tasks. Since many tasks in BBH require multi-step reasoning, few-shot prompting without CoT, as done in the BIG-Bench evaluations (Srivastava et al., 2022), substantially underestimates the best performance and capabilities of language models, which is better captured via CoT prompting. As further analysis, we explore the interaction between CoT and model scale on BBH, finding that CoT enables emergent task performance on several BBH tasks with otherwise flat scaling curves.</summary>
+    <category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2022-10-17T17:08:26Z</published>
+    <arxiv:comment>GitHub repository: https://github.com/suzgunmirac/BIG-Bench-Hard</arxiv:comment>
+    <arxiv:primary_category term="cs.CL"/>
+    <author>
+      <name>Mirac Suzgun</name>
+    </author>
+    <author>
+      <name>Nathan Scales</name>
+    </author>
+    <author>
+      <name>Nathanael Schärli</name>
+    </author>
+    <author>
+      <name>Sebastian Gehrmann</name>
+    </author>
+    <author>
+      <name>Yi Tay</name>
+    </author>
+    <author>
+      <name>Hyung Won Chung</name>
+    </author>
+    <author>
+      <name>Aakanksha Chowdhery</name>
+    </author>
+    <author>
+      <name>Quoc V. Le</name>
+    </author>
+    <author>
+      <name>Ed H. Chi</name>
+    </author>
+    <author>
+      <name>Denny Zhou</name>
+    </author>
+    <author>
+      <name>Jason Wei</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2404.18796v2</id>
+    <title>Replacing Judges with Juries: Evaluating LLM Generations with a Panel of Diverse Models</title>
+    <updated>2024-05-01T15:37:11Z</updated>
+    <link href="https://arxiv.org/abs/2404.18796v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2404.18796v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>As Large Language Models (LLMs) have become more advanced, they have outpaced our abilities to accurately evaluate their quality. Not only is finding data to adequately probe particular model properties difficult, but evaluating the correctness of a model's freeform generation alone is a challenge. To address this, many evaluations now rely on using LLMs themselves as judges to score the quality of outputs from other LLMs. Evaluations most commonly use a single large model like GPT4. While this method has grown in popularity, it is costly, has been shown to introduce intramodel bias, and in this work, we find that very large models are often unnecessary. We propose instead to evaluate models using a Panel of LLm evaluators (PoLL). Across three distinct judge settings and spanning six different datasets, we find that using a PoLL composed of a larger number of smaller models outperforms a single large judge, exhibits less intra-model bias due to its composition of disjoint model families, and does so while being over seven times less expensive.</summary>
+    <category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-04-29T15:33:23Z</published>
+    <arxiv:primary_category term="cs.CL"/>
+    <author>
+      <name>Pat Verga</name>
+    </author>
+    <author>
+      <name>Sebastian Hofstatter</name>
+    </author>
+    <author>
+      <name>Sophia Althammer</name>
+    </author>
+    <author>
+      <name>Yixuan Su</name>
+    </author>
+    <author>
+      <name>Aleksandra Piktus</name>
+    </author>
+    <author>
+      <name>Arkady Arkhangorodsky</name>
+    </author>
+    <author>
+      <name>Minjie Xu</name>
+    </author>
+    <author>
+      <name>Naomi White</name>
+    </author>
+    <author>
+      <name>Patrick Lewis</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2311.04155v3</id>
+    <title>Black-Box Prompt Optimization: Aligning Large Language Models without Model Training</title>
+    <updated>2024-06-21T06:06:07Z</updated>
+    <link href="https://arxiv.org/abs/2311.04155v3" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2311.04155v3" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Large language models (LLMs) have shown impressive success in various applications. However, these models are often not well aligned with human intents, which calls for additional treatments on them; that is, the alignment problem. To make LLMs better follow user instructions, existing alignment methods primarily focus on further training them. However, the extra training of LLMs is usually expensive in terms of GPU computing; even worse, some LLMs are not accessible for user-demanded training, such as GPTs. In this work, we take a different perspective -- Black-Box Prompt Optimization (BPO) -- to perform alignments. The idea is to optimize user prompts to suit LLMs' input understanding, so as to best realize users' intents without updating LLMs' parameters. BPO leverages human preferences to optimize prompts, thus making it superior to LLM (e.g., ChatGPT) as a prompt engineer. Moreover, BPO is model-agnostic, and the empirical results demonstrate that the BPO-aligned ChatGPT yields a 22% increase in the win rate against its original version and 10% for GPT-4. Notably, the BPO-aligned LLMs can outperform the same models aligned by PPO and DPO, and it also brings additional performance gains when combining BPO with PPO or DPO. Code and datasets are released at https://github.com/thu-coai/BPO.</summary>
+    <category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2023-11-07T17:31:50Z</published>
+    <arxiv:comment>Accepted to ACL 2024</arxiv:comment>
+    <arxiv:primary_category term="cs.CL"/>
+    <author>
+      <name>Jiale Cheng</name>
+    </author>
+    <author>
+      <name>Xiao Liu</name>
+    </author>
+    <author>
+      <name>Kehan Zheng</name>
+    </author>
+    <author>
+      <name>Pei Ke</name>
+    </author>
+    <author>
+      <name>Hongning Wang</name>
+    </author>
+    <author>
+      <name>Yuxiao Dong</name>
+    </author>
+    <author>
+      <name>Jie Tang</name>
+    </author>
+    <author>
+      <name>Minlie Huang</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2308.07702v2</id>
+    <title>Better Zero-Shot Reasoning with Role-Play Prompting</title>
+    <updated>2024-03-14T02:07:11Z</updated>
+    <link href="https://arxiv.org/abs/2308.07702v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2308.07702v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Modern large language models (LLMs) exhibit a remarkable capacity for role-playing, enabling them to embody not only human characters but also non-human entities. This versatility allows them to simulate complex human-like interactions and behaviors within various contexts, as well as to emulate specific objects or systems. While these capabilities have enhanced user engagement and introduced novel modes of interaction, the influence of role-playing on LLMs' reasoning abilities remains underexplored. In this study, we introduce a strategically designed role-play prompting methodology and assess its performance under the zero-shot setting across twelve diverse reasoning benchmarks. Our empirical results illustrate that role-play prompting consistently surpasses the standard zero-shot approach across most datasets. Notably, in experiments conducted using ChatGPT, accuracy on AQuA rises from 53.5% to 63.8%, and on Last Letter from 23.8% to 84.2%.Upon further comparison with the Zero-Shot-CoT technique, which prompts the model to "think step by step", our study demonstrates that role-play prompting acts as a more effective trigger for the CoT process. This highlights its potential to augment the reasoning capabilities of LLMs. We release our code at https://github.com/NKU-HLT/Role-Play-Prompting.</summary>
+    <category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2023-08-15T11:08:30Z</published>
+    <arxiv:comment>NAACL 2024, Main Conference</arxiv:comment>
+    <arxiv:primary_category term="cs.CL"/>
+    <author>
+      <name>Aobo Kong</name>
+    </author>
+    <author>
+      <name>Shiwan Zhao</name>
+    </author>
+    <author>
+      <name>Hao Chen</name>
+    </author>
+    <author>
+      <name>Qicheng Li</name>
+    </author>
+    <author>
+      <name>Yong Qin</name>
+    </author>
+    <author>
+      <name>Ruiqi Sun</name>
+    </author>
+    <author>
+      <name>Xin Zhou</name>
+    </author>
+    <author>
+      <name>Enzhi Wang</name>
+    </author>
+    <author>
+      <name>Xiaohang Dong</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2303.17651v2</id>
+    <title>Self-Refine: Iterative Refinement with Self-Feedback</title>
+    <updated>2023-05-25T19:13:47Z</updated>
+    <link href="https://arxiv.org/abs/2303.17651v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2303.17651v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Like humans, large language models (LLMs) do not always generate the best output on their first try. Motivated by how humans refine their written text, we introduce Self-Refine, an approach for improving initial outputs from LLMs through iterative feedback and refinement. The main idea is to generate an initial output using an LLMs; then, the same LLMs provides feedback for its output and uses it to refine itself, iteratively. Self-Refine does not require any supervised training data, additional training, or reinforcement learning, and instead uses a single LLM as the generator, refiner, and feedback provider. We evaluate Self-Refine across 7 diverse tasks, ranging from dialog response generation to mathematical reasoning, using state-of-the-art (GPT-3.5, ChatGPT, and GPT-4) LLMs. Across all evaluated tasks, outputs generated with Self-Refine are preferred by humans and automatic metrics over those generated with the same LLM using conventional one-step generation, improving by ~20% absolute on average in task performance. Our work demonstrates that even state-of-the-art LLMs like GPT-4 can be further improved at test time using our simple, standalone approach.</summary>
+    <category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2023-03-30T18:30:01Z</published>
+    <arxiv:comment>Code, data, and demo at https://selfrefine.info/</arxiv:comment>
+    <arxiv:primary_category term="cs.CL"/>
+    <author>
+      <name>Aman Madaan</name>
+    </author>
+    <author>
+      <name>Niket Tandon</name>
+    </author>
+    <author>
+      <name>Prakhar Gupta</name>
+    </author>
+    <author>
+      <name>Skyler Hallinan</name>
+    </author>
+    <author>
+      <name>Luyu Gao</name>
+    </author>
+    <author>
+      <name>Sarah Wiegreffe</name>
+    </author>
+    <author>
+      <name>Uri Alon</name>
+    </author>
+    <author>
+      <name>Nouha Dziri</name>
+    </author>
+    <author>
+      <name>Shrimai Prabhumoye</name>
+    </author>
+    <author>
+      <name>Yiming Yang</name>
+    </author>
+    <author>
+      <name>Shashank Gupta</name>
+    </author>
+    <author>
+      <name>Bodhisattwa Prasad Majumder</name>
+    </author>
+    <author>
+      <name>Katherine Hermann</name>
+    </author>
+    <author>
+      <name>Sean Welleck</name>
+    </author>
+    <author>
+      <name>Amir Yazdanbakhsh</name>
+    </author>
+    <author>
+      <name>Peter Clark</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2307.11760v7</id>
+    <title>Large Language Models Understand and Can be Enhanced by Emotional Stimuli</title>
+    <updated>2023-11-12T12:35:41Z</updated>
+    <link href="https://arxiv.org/abs/2307.11760v7" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2307.11760v7" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Emotional intelligence significantly impacts our daily behaviors and interactions. Although Large Language Models (LLMs) are increasingly viewed as a stride toward artificial general intelligence, exhibiting impressive performance in numerous tasks, it is still uncertain if LLMs can genuinely grasp psychological emotional stimuli. Understanding and responding to emotional cues gives humans a distinct advantage in problem-solving. In this paper, we take the first step towards exploring the ability of LLMs to understand emotional stimuli. To this end, we first conduct automatic experiments on 45 tasks using various LLMs, including Flan-T5-Large, Vicuna, Llama 2, BLOOM, ChatGPT, and GPT-4. Our tasks span deterministic and generative applications that represent comprehensive evaluation scenarios. Our automatic experiments show that LLMs have a grasp of emotional intelligence, and their performance can be improved with emotional prompts (which we call "EmotionPrompt" that combines the original prompt with emotional stimuli), e.g., 8.00% relative performance improvement in Instruction Induction and 115% in BIG-Bench. In addition to those deterministic tasks that can be automatically evaluated using existing metrics, we conducted a human study with 106 participants to assess the quality of generative tasks using both vanilla and emotional prompts. Our human study results demonstrate that EmotionPrompt significantly boosts the performance of generative tasks (10.9% average improvement in terms of performance, truthfulness, and responsibility metrics). We provide an in-depth discussion regarding why EmotionPrompt works for LLMs and the factors that may influence its performance. We posit that EmotionPrompt heralds a novel avenue for exploring interdisciplinary knowledge for human-LLMs interaction.</summary>
+    <category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.HC" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2023-07-14T00:57:12Z</published>
+    <arxiv:comment>Technical report; updated the std error for human study; short version (v1) was accepted by LLM@IJCAI'23; 32 pages; more work: https://llm-enhance.github.io/</arxiv:comment>
+    <arxiv:primary_category term="cs.CL"/>
+    <author>
+      <name>Cheng Li</name>
+    </author>
+    <author>
+      <name>Jindong Wang</name>
+    </author>
+    <author>
+      <name>Yixuan Zhang</name>
+    </author>
+    <author>
+      <name>Kaijie Zhu</name>
+    </author>
+    <author>
+      <name>Wenxin Hou</name>
+    </author>
+    <author>
+      <name>Jianxun Lian</name>
+    </author>
+    <author>
+      <name>Fang Luo</name>
+    </author>
+    <author>
+      <name>Qiang Yang</name>
+    </author>
+    <author>
+      <name>Xing Xie</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2312.16171v2</id>
+    <title>Principled Instructions Are All You Need for Questioning LLaMA-1/2, GPT-3.5/4</title>
+    <updated>2024-01-18T18:41:09Z</updated>
+    <link href="https://arxiv.org/abs/2312.16171v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2312.16171v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>This paper introduces 26 guiding principles designed to streamline the process of querying and prompting large language models. Our goal is to simplify the underlying concepts of formulating questions for various scales of large language models, examining their abilities, and enhancing user comprehension on the behaviors of different scales of large language models when feeding into different prompts. Extensive experiments are conducted on LLaMA-1/2 (7B, 13B and 70B), GPT-3.5/4 to verify the effectiveness of the proposed principles on instructions and prompts design. We hope that this work can provide a better guide for researchers working on the prompting of large language models. Project page is available at https://github.com/VILA-Lab/ATLAS.</summary>
+    <category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2023-12-26T18:59:33Z</published>
+    <arxiv:comment>Github at: https://github.com/VILA-Lab/ATLAS</arxiv:comment>
+    <arxiv:primary_category term="cs.CL"/>
+    <author>
+      <name>Sondos Mahmoud Bsharat</name>
+    </author>
+    <author>
+      <name>Aidar Myrzakhan</name>
+    </author>
+    <author>
+      <name>Zhiqiang Shen</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2305.14688v2</id>
+    <title>ExpertPrompting: Instructing Large Language Models to be Distinguished Experts</title>
+    <updated>2025-03-05T02:28:39Z</updated>
+    <link href="https://arxiv.org/abs/2305.14688v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2305.14688v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>The answering quality of an aligned large language model (LLM) can be drastically improved if treated with proper crafting of prompts. In this paper, we propose ExpertPrompting to elicit the potential of LLMs to answer as distinguished experts. We first utilize In-Context Learning to automatically synthesize detailed and customized descriptions of the expert identity for each specific instruction, and then ask LLMs to provide answer conditioned on such agent background. Based on this augmented prompting strategy, we produce a new set of instruction-following data using GPT-3.5, and train a competitive open-source chat assistant called ExpertLLaMA. We employ GPT4-based evaluation to show that 1) the expert data is of significantly higher quality than vanilla answers, and 2) ExpertLLaMA outperforms existing open-source opponents and achieves 96\% of the original ChatGPT's capability. All data and the ExpertLLaMA model will be made publicly available at https://github.com/OFA-Sys/ExpertLLaMA.</summary>
+    <category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2023-05-24T03:51:31Z</published>
+    <arxiv:primary_category term="cs.CL"/>
+    <author>
+      <name>Benfeng Xu</name>
+    </author>
+    <author>
+      <name>An Yang</name>
+    </author>
+    <author>
+      <name>Junyang Lin</name>
+    </author>
+    <author>
+      <name>Quan Wang</name>
+    </author>
+    <author>
+      <name>Chang Zhou</name>
+    </author>
+    <author>
+      <name>Yongdong Zhang</name>
+    </author>
+    <author>
+      <name>Zhendong Mao</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2306.05685v4</id>
+    <title>Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena</title>
+    <updated>2023-12-24T02:01:34Z</updated>
+    <link href="https://arxiv.org/abs/2306.05685v4" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2306.05685v4" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Evaluating large language model (LLM) based chat assistants is challenging due to their broad capabilities and the inadequacy of existing benchmarks in measuring human preferences. To address this, we explore using strong LLMs as judges to evaluate these models on more open-ended questions. We examine the usage and limitations of LLM-as-a-judge, including position, verbosity, and self-enhancement biases, as well as limited reasoning ability, and propose solutions to mitigate some of them. We then verify the agreement between LLM judges and human preferences by introducing two benchmarks: MT-bench, a multi-turn question set; and Chatbot Arena, a crowdsourced battle platform. Our results reveal that strong LLM judges like GPT-4 can match both controlled and crowdsourced human preferences well, achieving over 80% agreement, the same level of agreement between humans. Hence, LLM-as-a-judge is a scalable and explainable way to approximate human preferences, which are otherwise very expensive to obtain. Additionally, we show our benchmark and traditional benchmarks complement each other by evaluating several variants of LLaMA and Vicuna. The MT-bench questions, 3K expert votes, and 30K conversations with human preferences are publicly available at https://github.com/lm-sys/FastChat/tree/main/fastchat/llm_judge.</summary>
+    <category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2023-06-09T05:55:52Z</published>
+    <arxiv:comment>NeurIPS 2023 Datasets and Benchmarks Track</arxiv:comment>
+    <arxiv:primary_category term="cs.CL"/>
+    <author>
+      <name>Lianmin Zheng</name>
+    </author>
+    <author>
+      <name>Wei-Lin Chiang</name>
+    </author>
+    <author>
+      <name>Ying Sheng</name>
+    </author>
+    <author>
+      <name>Siyuan Zhuang</name>
+    </author>
+    <author>
+      <name>Zhanghao Wu</name>
+    </author>
+    <author>
+      <name>Yonghao Zhuang</name>
+    </author>
+    <author>
+      <name>Zi Lin</name>
+    </author>
+    <author>
+      <name>Zhuohan Li</name>
+    </author>
+    <author>
+      <name>Dacheng Li</name>
+    </author>
+    <author>
+      <name>Eric P. Xing</name>
+    </author>
+    <author>
+      <name>Hao Zhang</name>
+    </author>
+    <author>
+      <name>Joseph E. Gonzalez</name>
+    </author>
+    <author>
+      <name>Ion Stoica</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2310.01798v2</id>
+    <title>Large Language Models Cannot Self-Correct Reasoning Yet</title>
+    <updated>2024-03-14T04:27:52Z</updated>
+    <link href="https://arxiv.org/abs/2310.01798v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2310.01798v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Large Language Models (LLMs) have emerged as a groundbreaking technology with their unparalleled text generation capabilities across various applications. Nevertheless, concerns persist regarding the accuracy and appropriateness of their generated content. A contemporary methodology, self-correction, has been proposed as a remedy to these issues. Building upon this premise, this paper critically examines the role and efficacy of self-correction within LLMs, shedding light on its true potential and limitations. Central to our investigation is the notion of intrinsic self-correction, whereby an LLM attempts to correct its initial responses based solely on its inherent capabilities, without the crutch of external feedback. In the context of reasoning, our research indicates that LLMs struggle to self-correct their responses without external feedback, and at times, their performance even degrades after self-correction. Drawing from these insights, we offer suggestions for future research and practical applications in this field.</summary>
+    <category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2023-10-03T04:56:12Z</published>
+    <arxiv:comment>ICLR 2024</arxiv:comment>
+    <arxiv:primary_category term="cs.CL"/>
+    <author>
+      <name>Jie Huang</name>
+    </author>
+    <author>
+      <name>Xinyun Chen</name>
+    </author>
+    <author>
+      <name>Swaroop Mishra</name>
+    </author>
+    <author>
+      <name>Huaixiu Steven Zheng</name>
+    </author>
+    <author>
+      <name>Adams Wei Yu</name>
+    </author>
+    <author>
+      <name>Xinying Song</name>
+    </author>
+    <author>
+      <name>Denny Zhou</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2311.11829v1</id>
+    <title>System 2 Attention (is something you might need too)</title>
+    <updated>2023-11-20T15:04:50Z</updated>
+    <link href="https://arxiv.org/abs/2311.11829v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2311.11829v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Soft attention in Transformer-based Large Language Models (LLMs) is susceptible to incorporating irrelevant information from the context into its latent representations, which adversely affects next token generations. To help rectify these issues, we introduce System 2 Attention (S2A), which leverages the ability of LLMs to reason in natural language and follow instructions in order to decide what to attend to. S2A regenerates the input context to only include the relevant portions, before attending to the regenerated context to elicit the final response. In experiments, S2A outperforms standard attention-based LLMs on three tasks containing opinion or irrelevant information, QA, math word problems and longform generation, where S2A increases factuality and objectivity, and decreases sycophancy.</summary>
+    <category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2023-11-20T15:04:50Z</published>
+    <arxiv:primary_category term="cs.CL"/>
+    <author>
+      <name>Jason Weston</name>
+    </author>
+    <author>
+      <name>Sainbayar Sukhbaatar</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2402.03620v1</id>
+    <title>Self-Discover: Large Language Models Self-Compose Reasoning Structures</title>
+    <updated>2024-02-06T01:13:53Z</updated>
+    <link href="https://arxiv.org/abs/2402.03620v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2402.03620v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We introduce SELF-DISCOVER, a general framework for LLMs to self-discover the task-intrinsic reasoning structures to tackle complex reasoning problems that are challenging for typical prompting methods. Core to the framework is a self-discovery process where LLMs select multiple atomic reasoning modules such as critical thinking and step-by-step thinking, and compose them into an explicit reasoning structure for LLMs to follow during decoding. SELF-DISCOVER substantially improves GPT-4 and PaLM 2's performance on challenging reasoning benchmarks such as BigBench-Hard, grounded agent reasoning, and MATH, by as much as 32% compared to Chain of Thought (CoT). Furthermore, SELF-DISCOVER outperforms inference-intensive methods such as CoT-Self-Consistency by more than 20%, while requiring 10-40x fewer inference compute. Finally, we show that the self-discovered reasoning structures are universally applicable across model families: from PaLM 2-L to GPT-4, and from GPT-4 to Llama2, and share commonalities with human reasoning patterns.</summary>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-02-06T01:13:53Z</published>
+    <arxiv:comment>17 pages, 11 figures, 5 tables</arxiv:comment>
+    <arxiv:primary_category term="cs.AI"/>
+    <author>
+      <name>Pei Zhou</name>
+    </author>
+    <author>
+      <name>Jay Pujara</name>
+    </author>
+    <author>
+      <name>Xiang Ren</name>
+    </author>
+    <author>
+      <name>Xinyun Chen</name>
+    </author>
+    <author>
+      <name>Heng-Tze Cheng</name>
+    </author>
+    <author>
+      <name>Quoc V. Le</name>
+    </author>
+    <author>
+      <name>Ed H. Chi</name>
+    </author>
+    <author>
+      <name>Denny Zhou</name>
+    </author>
+    <author>
+      <name>Swaroop Mishra</name>
+    </author>
+    <author>
+      <name>Huaixiu Steven Zheng</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2401.03729v3</id>
+    <title>The Butterfly Effect of Altering Prompts: How Small Changes and Jailbreaks Affect Large Language Model Performance</title>
+    <updated>2024-04-01T20:56:11Z</updated>
+    <link href="https://arxiv.org/abs/2401.03729v3" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2401.03729v3" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Large Language Models (LLMs) are regularly being used to label data across many domains and for myriad tasks. By simply asking the LLM for an answer, or ``prompting,'' practitioners are able to use LLMs to quickly get a response for an arbitrary task. This prompting is done through a series of decisions by the practitioner, from simple wording of the prompt, to requesting the output in a certain data format, to jailbreaking in the case of prompts that address more sensitive topics. In this work, we ask: do variations in the way a prompt is constructed change the ultimate decision of the LLM? We answer this using a series of prompt variations across a variety of text classification tasks. We find that even the smallest of perturbations, such as adding a space at the end of a prompt, can cause the LLM to change its answer. Further, we find that requesting responses in XML and commonly used jailbreaks can have cataclysmic effects on the data labeled by LLMs.</summary>
+    <category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-01-08T08:28:08Z</published>
+    <arxiv:primary_category term="cs.CL"/>
+    <author>
+      <name>Abel Salinas</name>
+    </author>
+    <author>
+      <name>Fred Morstatter</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2404.13076v1</id>
+    <title>LLM Evaluators Recognize and Favor Their Own Generations</title>
+    <updated>2024-04-15T16:49:59Z</updated>
+    <link href="https://arxiv.org/abs/2404.13076v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2404.13076v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Self-evaluation using large language models (LLMs) has proven valuable not only in benchmarking but also methods like reward modeling, constitutional AI, and self-refinement. But new biases are introduced due to the same LLM acting as both the evaluator and the evaluatee. One such bias is self-preference, where an LLM evaluator scores its own outputs higher than others' while human annotators consider them of equal quality. But do LLMs actually recognize their own outputs when they give those texts higher scores, or is it just a coincidence? In this paper, we investigate if self-recognition capability contributes to self-preference. We discover that, out of the box, LLMs such as GPT-4 and Llama 2 have non-trivial accuracy at distinguishing themselves from other LLMs and humans. By fine-tuning LLMs, we discover a linear correlation between self-recognition capability and the strength of self-preference bias; using controlled experiments, we show that the causal explanation resists straightforward confounders. We discuss how self-recognition can interfere with unbiased evaluations and AI safety more generally.</summary>
+    <category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-04-15T16:49:59Z</published>
+    <arxiv:primary_category term="cs.CL"/>
+    <author>
+      <name>Arjun Panickssery</name>
+    </author>
+    <author>
+      <name>Samuel R. Bowman</name>
+    </author>
+    <author>
+      <name>Shi Feng</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2309.06275v4</id>
+    <title>Re-Reading Improves Reasoning in Large Language Models</title>
+    <updated>2024-11-19T09:06:33Z</updated>
+    <link href="https://arxiv.org/abs/2309.06275v4" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2309.06275v4" rel="related" type="application/pdf" title="pdf"/>
+    <summary>To enhance the reasoning capabilities of off-the-shelf Large Language Models (LLMs), we introduce a simple, yet general and effective prompting method, Re2, i.e., \textbf{Re}-\textbf{Re}ading the question as input. Unlike most thought-eliciting prompting methods, such as Chain-of-Thought (CoT), which aim to elicit the reasoning process in the output, Re2 shifts the focus to the input by processing questions twice, thereby enhancing the understanding process. Consequently, Re2 demonstrates strong generality and compatibility with most thought-eliciting prompting methods, including CoT. Crucially, Re2 facilitates a "bidirectional" encoding in unidirectional decoder-only LLMs because the first pass could provide global information for the second pass. We begin with a preliminary empirical study as the foundation of Re2, illustrating its potential to enable "bidirectional" attention mechanisms. We then evaluate Re2 on extensive reasoning benchmarks across 14 datasets, spanning 112 experiments, to validate its effectiveness and generality. Our findings indicate that, with the exception of a few scenarios on vanilla ChatGPT, Re2 consistently enhances the reasoning performance of LLMs through a simple re-reading strategy. Further analyses reveal Re2's adaptability, showing how it can be effectively integrated with different LLMs, thought-eliciting prompting, and ensemble strategies. Our code is available at \url{https://github.com/Tebmer/Rereading-LLM-Reasoning/}</summary>
+    <category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2023-09-12T14:36:23Z</published>
+    <arxiv:comment>EMNLP 2024 Main</arxiv:comment>
+    <arxiv:primary_category term="cs.CL"/>
+    <author>
+      <name>Xiaohan Xu</name>
+    </author>
+    <author>
+      <name>Chongyang Tao</name>
+    </author>
+    <author>
+      <name>Tao Shen</name>
+    </author>
+    <author>
+      <name>Can Xu</name>
+    </author>
+    <author>
+      <name>Hongbo Xu</name>
+    </author>
+    <author>
+      <name>Guodong Long</name>
+    </author>
+    <author>
+      <name>Jian-guang Lou</name>
+    </author>
+    <author>
+      <name>Shuai Ma</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2311.11482v10</id>
+    <title>Meta Prompting for AI Systems</title>
+    <updated>2026-08-03T22:13:41Z</updated>
+    <link href="https://arxiv.org/abs/2311.11482v10" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2311.11482v10" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We introduce Meta Prompting (MP), a framework that emphasizes the formal structure of a task rather than content-specific worked examples. We give a categorical formalization in which a functor maps typed task transformations to typed prompt transformations. Functoriality encodes preservation of identities and composition, but it does not by itself guarantee semantic correctness. We extend MP to Recursive Meta Prompting (RMP), in which a proposer model generates candidate prompt edits, a validator enforces the edit schema, and an executor model uses the resulting prompt. We model the accumulation of valid edit scripts with the Writer monad and their application by a monoid action on prompts. This construction makes accumulated edits independent of parenthesization; it does not guarantee convergence or improved task accuracy. Empirically, a Qwen-72B base model guided by example-free meta-prompts attains 46.3% pass@1 on MATH and 83.5% accuracy on GSM8K. Separately, an MP-CR agent synthesizes a tool-executed Game of 24 solver; the original experiment reports 100% success on 1,362 instances, subject to exact re-verification from the corresponding input and per-instance outputs. The batch amortizes one LLM response across all puzzles, so its token accounting is not protocol-matched to per-instance few-shot or search-based methods.</summary>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2023-11-20T01:51:13Z</published>
+    <arxiv:comment>Project Page: https://github.com/meta-prompting/meta-prompting</arxiv:comment>
+    <arxiv:primary_category term="cs.AI"/>
+    <author>
+      <name>Yifan Zhang</name>
+    </author>
+    <author>
+      <name>Yang Yuan</name>
+    </author>
+    <author>
+      <name>Andrew Chi-Chih Yao</name>
+    </author>
+  </entry>
+</feed>

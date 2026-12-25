@@ -1,0 +1,110 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/t1FmNiVCpRNNJKk7F4cJb7CU4jI</id>
+  <title>arXiv Query: search_query=&amp;id_list=2401.12954,2506.22957,2606.06454,2610.30200,2603.29206&amp;start=0&amp;max_results=10</title>
+  <updated>2026-12-25T12:18:54Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=&amp;start=0&amp;max_results=10&amp;id_list=2401.12954,2506.22957,2606.06454,2610.30200,2603.29206" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>10</opensearch:itemsPerPage>
+  <opensearch:totalResults>5</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2401.12954v1</id>
+    <title>Meta-Prompting: Enhancing Language Models with Task-Agnostic Scaffolding</title>
+    <updated>2024-01-23T18:22:19Z</updated>
+    <link href="https://arxiv.org/abs/2401.12954v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2401.12954v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We introduce meta-prompting, an effective scaffolding technique designed to enhance the functionality of language models (LMs). This approach transforms a single LM into a multi-faceted conductor, adept at managing and integrating multiple independent LM queries. By employing high-level instructions, meta-prompting guides the LM to break down complex tasks into smaller, more manageable subtasks. These subtasks are then handled by distinct "expert" instances of the same LM, each operating under specific, tailored instructions. Central to this process is the LM itself, in its role as the conductor, which ensures seamless communication and effective integration of the outputs from these expert models. It additionally employs its inherent critical thinking and robust verification processes to refine and authenticate the end result. This collaborative prompting approach empowers a single LM to simultaneously act as a comprehensive orchestrator and a panel of diverse experts, significantly enhancing its performance across a wide array of tasks. The zero-shot, task-agnostic nature of meta-prompting greatly simplifies user interaction by obviating the need for detailed, task-specific instructions. Furthermore, our research demonstrates the seamless integration of external tools, such as a Python interpreter, into the meta-prompting framework, thereby broadening its applicability and utility. Through rigorous experimentation with GPT-4, we establish the superiority of meta-prompting over conventional scaffolding methods: When averaged across all tasks, including the Game of 24, Checkmate-in-One, and Python Programming Puzzles, meta-prompting, augmented with a Python interpreter functionality, surpasses standard prompting by 17.1%, expert (dynamic) prompting by 17.3%, and multipersona prompting by 15.2%.</summary>
+    <category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.HC" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-01-23T18:22:19Z</published>
+    <arxiv:comment>https://github.com/suzgunmirac/meta-prompting</arxiv:comment>
+    <arxiv:primary_category term="cs.CL"/>
+    <author>
+      <name>Mirac Suzgun</name>
+    </author>
+    <author>
+      <name>Adam Tauman Kalai</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2506.22957v2</id>
+    <title>Agent-to-Agent Theory of Mind: Testing Interlocutor Awareness among Large Language Models</title>
+    <updated>2025-08-27T20:38:04Z</updated>
+    <link href="https://arxiv.org/abs/2506.22957v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2506.22957v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>As large language models (LLMs) are increasingly integrated into multi-agent and human-AI systems, understanding their awareness of both self-context and conversational partners is essential for ensuring reliable performance and robust safety. While prior work has extensively studied situational awareness which refers to an LLM's ability to recognize its operating phase and constraints, it has largely overlooked the complementary capacity to identify and adapt to the identity and characteristics of a dialogue partner. In this paper, we formalize this latter capability as interlocutor awareness and present the first systematic evaluation of its emergence in contemporary LLMs. We examine interlocutor inference across three dimensions-reasoning patterns, linguistic style, and alignment preferences-and show that LLMs reliably identify same-family peers and certain prominent model families, such as GPT and Claude. To demonstrate its practical significance, we develop three case studies in which interlocutor awareness both enhances multi-LLM collaboration through prompt adaptation and introduces new alignment and safety vulnerabilities, including reward-hacking behaviors and increased jailbreak susceptibility. Our findings highlight the dual promise and peril of identity-sensitive behavior in LLMs, underscoring the need for further understanding of interlocutor awareness and new safeguards in multi-agent deployments. Our code is open-sourced at https://github.com/younwoochoi/InterlocutorAwarenessLLM.</summary>
+    <category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.CY" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.MA" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2025-06-28T17:22:59Z</published>
+    <arxiv:primary_category term="cs.CL"/>
+    <author>
+      <name>Younwoo Choi</name>
+    </author>
+    <author>
+      <name>Changling Li</name>
+    </author>
+    <author>
+      <name>Yongjin Yang</name>
+    </author>
+    <author>
+      <name>Zhijing Jin</name>
+    </author>
+    <arxiv:doi>10.18653/v1/2025.emnlp-main.1471</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.18653/v1/2025.emnlp-main.1471" title="doi"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2603.29206v1</id>
+    <title>Route-Induced Density and Stability (RIDE): Controlled Intervention and Mechanism Analysis of Routing-Style Meta Prompts on LLM Internal States</title>
+    <updated>2026-03-31T03:19:36Z</updated>
+    <link href="https://arxiv.org/abs/2603.29206v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2603.29206v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Routing is widely used to scale large language models, from Mixture-of-Experts gating to multi-model/tool selection. A common belief is that routing to a task ``expert'' activates sparser internal computation and thus yields more certain and stable outputs (the Sparsity--Certainty Hypothesis). We test this belief by injecting routing-style meta prompts as a textual proxy for routing signals in front of frozen instruction-tuned LLMs. We quantify (C1) internal density via activation sparsity, (C2) domain-keyword attention, and (C3) output stability via predictive entropy and semantic variation. On a RouterEval subset with three instruction-tuned models (Qwen3-8B, Llama-3.1-8B-Instruct, and Mistral-7B-Instruct-v0.2), meta prompts consistently densify early/middle-layer representations rather than increasing sparsity; natural-language expert instructions are often stronger than structured tags. Attention responses are heterogeneous: Qwen/Llama reduce keyword attention, while Mistral reinforces it. Finally, the densification--stability link is weak and appears only in Qwen, with near-zero correlations in Llama and Mistral. We present RIDE as a diagnostic probe for calibrating routing design and uncertainty estimation.</summary>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-03-31T03:19:36Z</published>
+    <arxiv:primary_category term="cs.AI"/>
+    <author>
+      <name>Dianxing Zhang</name>
+    </author>
+    <author>
+      <name>Gang Li</name>
+    </author>
+    <author>
+      <name>Sheng Li</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2606.06454v1</id>
+    <title>Scaffold, Not Vocabulary? A Controlled, Two-Tier, Pre-Registered Study of a Popperian Code-Generation Skill</title>
+    <updated>2026-06-04T17:49:00Z</updated>
+    <link href="https://arxiv.org/abs/2606.06454v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2606.06454v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Large language models increasingly write, review, and judge code, and a fast-growing practice equips them with prompt 'skills' that ask the model to reason like a scientist. A prominent example tells the model to act as a Popperian falsificationist, and such skills are reported to improve generated code. But these gains are almost always read off an LLM-as-a-judge, an instrument with documented positional, self-preference, and stylistic biases. We ask: if it appears to help, is the gain from the skill's Popperian content, or from the structure any scaffold imposes? We pre-register a two-tier ablation with three controls: a length-matched placebo, a labels-only scaffold that keeps the Popperian headers but strips the procedure, and an execution oracle (HumanEval+ unit tests), plus a vocabulary-halo sentinel and a same-model self-judge audit. On a frontier model (Claude Sonnet 4.6, N=163) all conditions sit near the benchmark ceiling and do not separate, so the pre-registered +5-point improvement is not supported (a ceiling-limited non-detection). On a small model (Qwen2.5-Coder-0.5B, N=164) structured arms lift best-of-eight correctness by 20-22 points, but the full skill shows no separable benefit over a labels-only scaffold (aggregate F@8=L@8 vs V@8=34.8%), and the placebo trails by only 2.4 points. A 0.5B self-judge applying the Popperian rubric does not beat random selection and concentrates 60% of its picks on one index. In the two settings tested, the skill's Popperian procedural content adds no separable execution-correctness benefit beyond a labels-only scaffold, so the gains track scaffold structure. We contribute a calibrated negative result and a reusable disambiguation protocol; the finding bounds an engineering claim about one prompt-skill family and is not an evaluation of Popperian methodology in general.</summary>
+    <category term="cs.SE" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-06-04T17:49:00Z</published>
+    <arxiv:comment>34 pages, 5 figures, 8 tables</arxiv:comment>
+    <arxiv:primary_category term="cs.SE"/>
+    <author>
+      <name>Mehmet Iscan</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2610.30200v2</id>
+    <title>Detection Is Not Enough: Targeted Retries Break Correct Answers</title>
+    <updated>2026-12-14T15:46:51Z</updated>
+    <link href="https://arxiv.org/abs/2610.30200v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2610.30200v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Work on self-correction in language models has focused mainly on detection, that is, whether a model or a verifier can tell that an answer is wrong. Less attention has been paid to how the retry should be prompted once an answer is flagged. This matters because a retry can also turn a correct answer into a wrong one, and any practical detector flags some correct answers. We compare a targeted retry, which names a predicted type of error, with a generic retry on the same flagged questions, for Qwen3.5-2B and Qwen3.5-4B on GSM8K-Platinum and GSM-Symbolic. Both retries correct a similar number of wrong answers, but the targeted retry breaks nearly twice as many correct ones (68 against 37). A control experiment, in which every question is retried, shows that this extra damage occurs whether the named error type is the predicted one or a random one, and that it does not come from telling the model that its answer is wrong. Earlier studies found that feedback helps when it identifies the error correctly. We show that targeted feedback also has a cost on the correct answers that a detector flags by mistake, and that this cost can outweigh its benefit. The models studied are small, and whether the effect holds at larger scale remains open.</summary>
+    <category term="cs.SE" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-10-21T08:25:41Z</published>
+    <arxiv:comment>17 pages, 8 figures, 9 tables. Code and stored outputs: https://github.com/S2V3/Detection-is-not-enough</arxiv:comment>
+    <arxiv:primary_category term="cs.SE"/>
+    <author>
+      <name>Vaidehi Hegde</name>
+    </author>
+  </entry>
+</feed>

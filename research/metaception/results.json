@@ -1,0 +1,224 @@
+{
+ "gsm8k main": {
+  "n": 30,
+  "correct": {
+   "raw": 25,
+   "improved": 27,
+   "rar": 27,
+   "noframe": 21,
+   "metaception": 23
+  },
+  "compare": {
+   "improved": {
+    "diff": -13.3,
+    "ci": [
+     -26.7,
+     -3.3
+    ],
+    "only_first": 0,
+    "only_second": 4,
+    "p": 0.125
+   },
+   "rar": {
+    "diff": -13.3,
+    "ci": [
+     -26.7,
+     -3.3
+    ],
+    "only_first": 0,
+    "only_second": 4,
+    "p": 0.125
+   },
+   "noframe": {
+    "diff": 6.7,
+    "ci": [
+     -6.7,
+     20.0
+    ],
+    "only_first": 3,
+    "only_second": 1,
+    "p": 0.625
+   }
+  }
+ },
+ "gsm8k length": {
+  "raw": {
+   "mean tokens": 327,
+   "cut off": 4,
+   "answer heading": 0
+  },
+  "improved": {
+   "mean tokens": 550,
+   "cut off": 4,
+   "answer heading": 0
+  },
+  "rar": {
+   "mean tokens": 608,
+   "cut off": 6,
+   "answer heading": 0
+  },
+  "noframe": {
+   "mean tokens": 682,
+   "cut off": 10,
+   "answer heading": 29
+  },
+  "metaception": {
+   "mean tokens": 622,
+   "cut off": 6,
+   "answer heading": 27
+  }
+ },
+ "ifeval main": {
+  "n": 30,
+  "correct": {
+   "raw": 21,
+   "improved": 15,
+   "rar": 14,
+   "noframe": 11,
+   "metaception": 11
+  },
+  "compare": {
+   "improved": {
+    "diff": -13.3,
+    "ci": [
+     -26.7,
+     -3.3
+    ],
+    "only_first": 0,
+    "only_second": 4,
+    "p": 0.125
+   },
+   "rar": {
+    "diff": -10.0,
+    "ci": [
+     -23.3,
+     3.3
+    ],
+    "only_first": 1,
+    "only_second": 4,
+    "p": 0.375
+   },
+   "noframe": {
+    "diff": 0.0,
+    "ci": [
+     -13.3,
+     13.3
+    ],
+    "only_first": 2,
+    "only_second": 2,
+    "p": 1.0
+   }
+  }
+ },
+ "ifeval length": {
+  "raw": {
+   "mean tokens": 440,
+   "cut off": 5,
+   "answer heading": 0
+  },
+  "improved": {
+   "mean tokens": 421,
+   "cut off": 1,
+   "answer heading": 2
+  },
+  "rar": {
+   "mean tokens": 549,
+   "cut off": 3,
+   "answer heading": 1
+  },
+  "noframe": {
+   "mean tokens": 610,
+   "cut off": 5,
+   "answer heading": 25
+  },
+  "metaception": {
+   "mean tokens": 646,
+   "cut off": 5,
+   "answer heading": 29
+  }
+ },
+ "gsm8k whole": {
+  "n": 30,
+  "correct": {
+   "raw": 25,
+   "improved": 27,
+   "rar": 27,
+   "noframe": 22,
+   "metaception": 23
+  },
+  "compare": {
+   "improved": {
+    "diff": -13.3,
+    "ci": [
+     -26.7,
+     -3.3
+    ],
+    "only_first": 0,
+    "only_second": 4,
+    "p": 0.125
+   },
+   "rar": {
+    "diff": -13.3,
+    "ci": [
+     -26.7,
+     -3.3
+    ],
+    "only_first": 0,
+    "only_second": 4,
+    "p": 0.125
+   },
+   "noframe": {
+    "diff": 3.3,
+    "ci": [
+     -6.7,
+     13.3
+    ],
+    "only_first": 2,
+    "only_second": 1,
+    "p": 1.0
+   }
+  }
+ },
+ "ifeval whole": {
+  "n": 30,
+  "correct": {
+   "raw": 21,
+   "improved": 15,
+   "rar": 14,
+   "noframe": 11,
+   "metaception": 11
+  },
+  "compare": {
+   "improved": {
+    "diff": -13.3,
+    "ci": [
+     -26.7,
+     -3.3
+    ],
+    "only_first": 0,
+    "only_second": 4,
+    "p": 0.125
+   },
+   "rar": {
+    "diff": -10.0,
+    "ci": [
+     -23.3,
+     3.3
+    ],
+    "only_first": 1,
+    "only_second": 4,
+    "p": 0.375
+   },
+   "noframe": {
+    "diff": 0.0,
+    "ci": [
+     -13.3,
+     13.3
+    ],
+    "only_first": 2,
+    "only_second": 2,
+    "p": 1.0
+   }
+  }
+ }
+}

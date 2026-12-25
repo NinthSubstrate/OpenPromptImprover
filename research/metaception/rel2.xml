@@ -1,0 +1,225 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/MCNyvmL1Xkch5z+5/0ovPzoG8z8</id>
+  <title>arXiv Query: search_query=&amp;id_list=2310.10996,2403.19154,2406.00922,2310.11589,2608.02639,2311.16054,2505.09024,2004.10645&amp;start=0&amp;max_results=12</title>
+  <updated>2026-12-25T12:13:03Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=&amp;start=0&amp;max_results=12&amp;id_list=2310.10996,2403.19154,2406.00922,2310.11589,2608.02639,2311.16054,2505.09024,2004.10645" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>12</opensearch:itemsPerPage>
+  <opensearch:totalResults>8</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2310.11589v1</id>
+    <title>Eliciting Human Preferences with Language Models</title>
+    <updated>2023-10-17T21:11:21Z</updated>
+    <link href="https://arxiv.org/abs/2310.11589v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2310.11589v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Language models (LMs) can be directed to perform target tasks by using labeled examples or natural language prompts. But selecting examples or writing prompts for can be challenging--especially in tasks that involve unusual edge cases, demand precise articulation of nebulous preferences, or require an accurate mental model of LM behavior. We propose to use *LMs themselves* to guide the task specification process. In this paper, we introduce **Generative Active Task Elicitation (GATE)**: a learning framework in which models elicit and infer intended behavior through free-form, language-based interaction with users. We study GATE in three domains: email validation, content recommendation, and moral reasoning. In preregistered experiments, we show that LMs prompted to perform GATE (e.g., by generating open-ended questions or synthesizing informative edge cases) elicit responses that are often more informative than user-written prompts or labels. Users report that interactive task elicitation requires less effort than prompting or example labeling and surfaces novel considerations not initially anticipated by users. Our findings suggest that LM-driven elicitation can be a powerful tool for aligning models to complex human preferences and values.</summary>
+    <category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2023-10-17T21:11:21Z</published>
+    <arxiv:comment>26 pages, 15 figures</arxiv:comment>
+    <arxiv:primary_category term="cs.CL"/>
+    <author>
+      <name>Belinda Z. Li</name>
+    </author>
+    <author>
+      <name>Alex Tamkin</name>
+    </author>
+    <author>
+      <name>Noah Goodman</name>
+    </author>
+    <author>
+      <name>Jacob Andreas</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2505.09024v1</id>
+    <title>Automated Meta Prompt Engineering for Alignment with the Theory of Mind</title>
+    <updated>2025-05-13T23:42:36Z</updated>
+    <link href="https://arxiv.org/abs/2505.09024v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2505.09024v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We introduce a method of meta-prompting that jointly produces fluent text for complex tasks while optimizing the similarity of neural states between a human's mental expectation and a Large Language Model's (LLM) neural processing. A technique of agentic reinforcement learning is applied, in which an LLM as a Judge (LLMaaJ) teaches another LLM, through in-context learning, how to produce content by interpreting the intended and unintended generated text traits. To measure human mental beliefs around content production, users modify long form AI-generated text articles before publication at the US Open 2024 tennis Grand Slam. Now, an LLMaaJ can solve the Theory of Mind (ToM) alignment problem by anticipating and including human edits within the creation of text from an LLM. Throughout experimentation and by interpreting the results of a live production system, the expectations of human content reviewers had 100% of alignment with AI 53.8% of the time with an average iteration count of 4.38. The geometric interpretation of content traits such as factualness, novelty, repetitiveness, and relevancy over a Hilbert vector space combines spatial volume (all trait importance) with vertices alignment (individual trait relevance) enabled the LLMaaJ to optimize on Human ToM. This resulted in an increase in content quality by extending the coverage of tennis action. Our work that was deployed at the US Open 2024 has been used across other live events within sports and entertainment.</summary>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2025-05-13T23:42:36Z</published>
+    <arxiv:comment>9 pages, 6 figures, 3 tables</arxiv:comment>
+    <arxiv:primary_category term="cs.AI"/>
+    <author>
+      <name>Aaron Baughman</name>
+    </author>
+    <author>
+      <name>Rahul Agarwal</name>
+    </author>
+    <author>
+      <name>Eduardo Morales</name>
+    </author>
+    <author>
+      <name>Gozde Akay</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2403.19154v3</id>
+    <title>STaR-GATE: Teaching Language Models to Ask Clarifying Questions</title>
+    <updated>2024-08-07T19:44:28Z</updated>
+    <link href="https://arxiv.org/abs/2403.19154v3" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2403.19154v3" rel="related" type="application/pdf" title="pdf"/>
+    <summary>When prompting language models to complete a task, users often leave important aspects unsaid. While asking questions could resolve this ambiguity (GATE; Li et al., 2023), models often struggle to ask good questions. We explore a language model's ability to self-improve (STaR; Zelikman et al., 2022) by rewarding the model for generating useful questions-a simple method we dub STaR-GATE. We generate a synthetic dataset of 25,500 unique persona-task prompts to simulate conversations between a pretrained language model-the Questioner-and a Roleplayer whose preferences are unknown to the Questioner. By asking questions, the Questioner elicits preferences from the Roleplayer. The Questioner is iteratively finetuned on questions that increase the probability of high-quality responses to the task, which are generated by an Oracle with access to the Roleplayer's latent preferences. After two iterations of self-improvement, the Questioner asks better questions, allowing it to generate responses that are preferred over responses from the initial model on 72% of tasks. Our results indicate that teaching a language model to ask better questions leads to better personalized responses.</summary>
+    <category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-03-28T05:35:22Z</published>
+    <arxiv:primary_category term="cs.CL"/>
+    <author>
+      <name>Chinmaya Andukuri</name>
+    </author>
+    <author>
+      <name>Jan-Philipp Fränken</name>
+    </author>
+    <author>
+      <name>Tobias Gerstenberg</name>
+    </author>
+    <author>
+      <name>Noah D. Goodman</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2311.16054v5</id>
+    <title>Metric Space Magnitude for Evaluating the Diversity of Latent Representations</title>
+    <updated>2025-01-15T12:57:47Z</updated>
+    <link href="https://arxiv.org/abs/2311.16054v5" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2311.16054v5" rel="related" type="application/pdf" title="pdf"/>
+    <summary>The magnitude of a metric space is a novel invariant that provides a measure of the 'effective size' of a space across multiple scales, while also capturing numerous geometrical properties, such as curvature, density, or entropy. We develop a family of magnitude-based measures of the intrinsic diversity of latent representations, formalising a novel notion of dissimilarity between magnitude functions of finite metric spaces. Our measures are provably stable under perturbations of the data, can be efficiently calculated, and enable a rigorous multi-scale characterisation and comparison of latent representations. We show their utility and superior performance across different domains and tasks, including (i) the automated estimation of diversity, (ii) the detection of mode collapse, and (iii) the evaluation of generative models for text, image, and graph data.</summary>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="math.GT" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="stat.ML" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2023-11-27T18:19:07Z</published>
+    <arxiv:comment>Accepted at the 38th Conference on Neural Information Processing Systems (NeurIPS) 2024. The code for computing magnitude is available at https://github.com/aidos-lab/magnipy</arxiv:comment>
+    <arxiv:primary_category term="cs.LG"/>
+    <author>
+      <name>Katharina Limbeck</name>
+    </author>
+    <author>
+      <name>Rayna Andreeva</name>
+    </author>
+    <author>
+      <name>Rik Sarkar</name>
+    </author>
+    <author>
+      <name>Bastian Rieck</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2608.02639v1</id>
+    <title>Instruction Stacking Collapse: A Benchmark and the Capability-Dependent Value of Prompt Compilation</title>
+    <updated>2026-07-31T10:58:29Z</updated>
+    <link href="https://arxiv.org/abs/2608.02639v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2608.02639v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Production prompts rarely carry a single instruction. One system message may require valid JSON, a word limit, three citations, and a fixed tone at the same time. We study how instruction-following degrades as such constraints accumulate. We introduce a benchmark that stacks 24 verifier-checked instructions, one to twenty at a time, and evaluate three production-tier LLMs (Claude Sonnet 4.6, GPT-5-mini, Gemini 2.5 Flash). Instruction-following degrades non-linearly: the follow rate falls from ~96% to as low as 20%, driven by a structured and reproducible set of pairwise conflicts. A single "output JSON" constraint, for example, is jointly unsatisfiable with nine others. We then evaluate a training-free remedy: an instruction compiler that rewrites the stacked prompt in a single LLM call and is reused across queries. Its benefit is capability-graded. It recovers up to +11 points of follow rate for weaker models, which are also the models most often deployed at scale, while leaving stronger models, which already internalise the same structure, essentially unchanged. Cluster-robust tests, same-baseline controls, and a within-family scaling ladder attribute the gain to the rewrite itself rather than to additional tokens, reordering, or measurement headroom. We release the benchmark, verifiers, and cached runs for full reproduction.</summary>
+    <category term="cs.SE" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-07-31T10:58:29Z</published>
+    <arxiv:comment>13 pages, 11 figures. Benchmark, deterministic verifiers, and cached model responses released for full reproduction</arxiv:comment>
+    <arxiv:primary_category term="cs.SE"/>
+    <author>
+      <name>Atul Anand</name>
+    </author>
+    <author>
+      <name>Sourav Chattaraj</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2004.10645v2</id>
+    <title>AmbigQA: Answering Ambiguous Open-domain Questions</title>
+    <updated>2020-10-05T03:28:21Z</updated>
+    <link href="https://arxiv.org/abs/2004.10645v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2004.10645v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Ambiguity is inherent to open-domain question answering; especially when exploring new topics, it can be difficult to ask questions that have a single, unambiguous answer. In this paper, we introduce AmbigQA, a new open-domain question answering task which involves finding every plausible answer, and then rewriting the question for each one to resolve the ambiguity. To study this task, we construct AmbigNQ, a dataset covering 14,042 questions from NQ-open, an existing open-domain QA benchmark. We find that over half of the questions in NQ-open are ambiguous, with diverse sources of ambiguity such as event and entity references. We also present strong baseline models for AmbigQA which we show benefit from weakly supervised learning that incorporates NQ-open, strongly suggesting our new task and data will support significant future research effort. Our data and baselines are available at https://nlp.cs.washington.edu/ambigqa.</summary>
+    <category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2020-04-22T15:42:13Z</published>
+    <arxiv:comment>Published as a conference paper at EMNLP 2020 (long)</arxiv:comment>
+    <arxiv:primary_category term="cs.CL"/>
+    <author>
+      <name>Sewon Min</name>
+    </author>
+    <author>
+      <name>Julian Michael</name>
+    </author>
+    <author>
+      <name>Hannaneh Hajishirzi</name>
+    </author>
+    <author>
+      <name>Luke Zettlemoyer</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2310.10996v1</id>
+    <title>ClarifyGPT: Empowering LLM-based Code Generation with Intention Clarification</title>
+    <updated>2023-10-17T04:57:53Z</updated>
+    <link href="https://arxiv.org/abs/2310.10996v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2310.10996v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We introduce a novel framework named ClarifyGPT, which aims to enhance code generation by empowering LLMs with the ability to identify ambiguous requirements and ask targeted clarifying questions. In particular, ClarifyGPT first detects whether a given requirement is ambiguous by performing a code consistency check. If it is ambiguous, ClarifyGPT prompts an LLM to generate targeted clarifying questions. After receiving question responses, ClarifyGPT refines the ambiguous requirement and inputs it into the same LLM to generate a final code solution. To evaluate our ClarifyGPT, we first conduct a human evaluation involving ten participants who use ClarifyGPT for code generation on two publicly available benchmarks: MBPP-sanitized and MBPP-ET. The results show that ClarifyGPT elevates the performance (Pass@1) of GPT-4 from 70.96% to 80.80% on MBPP-sanitized. Furthermore, to perform large-scale automated evaluations of ClarifyGPT across different LLMs and benchmarks without requiring user participation, we introduce a high-fidelity simulation method to simulate user responses. The automated evaluation results also demonstrate that ClarifyGPT can significantly enhance code generation performance compared to the baselines. In particular, ClarifyGPT improves the average performance of GPT-4 and ChatGPT across four benchmarks from 68.02% to 75.75% and from 58.55% to 67.22%, respectively. We believe that ClarifyGPT can effectively facilitate the practical application of LLMs in real-world development environments.</summary>
+    <category term="cs.SE" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2023-10-17T04:57:53Z</published>
+    <arxiv:primary_category term="cs.SE"/>
+    <author>
+      <name>Fangwen Mu</name>
+    </author>
+    <author>
+      <name>Lin Shi</name>
+    </author>
+    <author>
+      <name>Song Wang</name>
+    </author>
+    <author>
+      <name>Zhuohao Yu</name>
+    </author>
+    <author>
+      <name>Binquan Zhang</name>
+    </author>
+    <author>
+      <name>Chenxue Wang</name>
+    </author>
+    <author>
+      <name>Shichao Liu</name>
+    </author>
+    <author>
+      <name>Qing Wang</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2406.00922v3</id>
+    <title>MediQ: Question-Asking LLMs and a Benchmark for Reliable Interactive Clinical Reasoning</title>
+    <updated>2024-11-07T18:59:30Z</updated>
+    <link href="https://arxiv.org/abs/2406.00922v3" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2406.00922v3" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Users typically engage with LLMs interactively, yet most existing benchmarks evaluate them in a static, single-turn format, posing reliability concerns in interactive scenarios. We identify a key obstacle towards reliability: LLMs are trained to answer any question, even with incomplete context or insufficient knowledge. In this paper, we propose to change the static paradigm to an interactive one, develop systems that proactively ask questions to gather more information and respond reliably, and introduce an benchmark - MediQ - to evaluate question-asking ability in LLMs. MediQ simulates clinical interactions consisting of a Patient System and an adaptive Expert System; with potentially incomplete initial information, the Expert refrains from making diagnostic decisions when unconfident, and instead elicits missing details via follow-up questions. We provide a pipeline to convert single-turn medical benchmarks into an interactive format. Our results show that directly prompting state-of-the-art LLMs to ask questions degrades performance, indicating that adapting LLMs to proactive information-seeking settings is nontrivial. We experiment with abstention strategies to better estimate model confidence and decide when to ask questions, improving diagnostic accuracy by 22.3%; however, performance still lags compared to an (unrealistic in practice) upper bound with complete information upfront. Further analyses show improved interactive performance with filtering irrelevant contexts and reformatting conversations. Overall, we introduce a novel problem towards LLM reliability, an interactive MediQ benchmark and a novel question-asking system, and highlight directions to extend LLMs' information-seeking abilities in critical domains.</summary>
+    <category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-06-03T01:32:52Z</published>
+    <arxiv:comment>29 pages, 12 figures</arxiv:comment>
+    <arxiv:primary_category term="cs.CL"/>
+    <author>
+      <name>Shuyue Stella Li</name>
+    </author>
+    <author>
+      <name>Vidhisha Balachandran</name>
+    </author>
+    <author>
+      <name>Shangbin Feng</name>
+    </author>
+    <author>
+      <name>Jonathan S. Ilgen</name>
+    </author>
+    <author>
+      <name>Emma Pierson</name>
+    </author>
+    <author>
+      <name>Pang Wei Koh</name>
+    </author>
+    <author>
+      <name>Yulia Tsvetkov</name>
+    </author>
+  </entry>
+</feed>

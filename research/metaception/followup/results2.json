@@ -1,0 +1,53 @@
+{
+ "n": 40,
+ "every instruction followed": {
+  "raw": 27,
+  "old": 17,
+  "new": 22
+ },
+ "single instructions followed (not planned)": {
+  "raw": "44 of 59",
+  "old": "35 of 59",
+  "new": "41 of 59"
+ },
+ "mean tokens": {
+  "raw": 464,
+  "old": 390,
+  "new": 451
+ },
+ "cut off": {
+  "raw": 9,
+  "old": 1,
+  "new": 6
+ },
+ "new against old (planned)": {
+  "diff": 12.5,
+  "ci": [
+   -5.0,
+   30.0
+  ],
+  "only_first": 10,
+  "only_second": 5,
+  "p": 0.302
+ },
+ "new against raw": {
+  "diff": -12.5,
+  "ci": [
+   -27.5,
+   2.5
+  ],
+  "only_first": 2,
+  "only_second": 7,
+  "p": 0.18
+ },
+ "old against raw": {
+  "diff": -25.0,
+  "ci": [
+   -42.5,
+   -7.5
+  ],
+  "only_first": 3,
+  "only_second": 13,
+  "p": 0.021
+ }
+}
