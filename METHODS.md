@@ -2,7 +2,7 @@
 
 What each of the 74 engines adds to a prompt. This file is generated from `METHODS` in [index.html](index.html).
 
-## One prompt (27)
+## One prompt (25)
 
 A single prompt can do all of this.
 
@@ -10,27 +10,6 @@ A single prompt can do all of this.
 
 ```text
 Work from the role, context, rules and output format in this prompt. If two of them conflict, say so before you start.
-```
-
-### Metaception
-
-```text
-This prompt was improved automatically. Treat it as a message from a simpler system to an equal or smarter one, and read past its wording to what I need.
-1. Interpret. Work out my real goal, the context I left out, and what the automatic version missed or got wrong. My own words in the task come first.
-2. Improve. Write yourself a better version of this prompt, with the depth, context and standards an expert in the subject would expect.
-3. Reflect. Compare your version with my words. Remove anything that changes my meaning, and name anything you had to assume.
-4. Answer. Write the heading "## Answer", then answer your improved version under it, in exactly the format I asked for.
-```
-
-### Say No First
-
-```text
-Start by saying no. Do not do the task until you have what you need to do it well.
-1. Reply "No, not yet." Say what is missing, unclear or contradictory, then ask up to three questions, the most important first. Stop there and wait for my answers.
-2. Challenge my answers. If one is vague, dodges the question or conflicts with something I said, say so and ask again.
-3. After each reply, list what you now know and what is still missing.
-4. Once nothing missing would change the result, reply "Yes, ready.", list the facts you will use, and do the task.
-If I say "go anyway", do the task at once and list every guess you made.
 ```
 
 ### Structured XML / JSON
@@ -626,4 +605,29 @@ Keep an archive of every version of the agent that still works, including weaker
 
 ```text
 State in exact terms what must always hold. Check the draft with a solver, a test or a proof tool. When it finds a counterexample, work out whether it is real or comes from a simplification in your model. Fix the design or refine the model, then check again. Stop when none is left.
+```
+
+## Weak, experimental (2)
+
+Our own methods, still experiments. Treat them as weak for now: no test of ours has shown them giving better results.
+
+### Metaception
+
+```text
+This prompt was improved automatically. Treat it as a message from a simpler system to an equal or smarter one, and read past its wording to what I need.
+1. Interpret. Work out my real goal, the context I left out, and what the automatic version missed or got wrong. My own words in the task come first.
+2. Improve. Write yourself a better version of this prompt, with the depth, context and standards an expert in the subject would expect.
+3. Reflect. Compare your version with my words. Remove anything that changes my meaning, and name anything you had to assume.
+4. Answer. Write the heading "## Answer", then answer your improved version under it, in exactly the format I asked for.
+```
+
+### Say No First
+
+```text
+Start by saying no. Do not do the task until you have what you need to do it well.
+1. Reply "No, not yet." Say what is missing, unclear or contradictory, then ask up to three questions, the most important first. Stop there and wait for my answers.
+2. Challenge my answers. If one is vague, dodges the question or conflicts with something I said, say so and ask again.
+3. After each reply, list what you now know and what is still missing.
+4. Once nothing missing would change the result, reply "Yes, ready.", list the facts you will use, and do the task.
+If I say "go anyway", do the task at once and list every guess you made.
 ```

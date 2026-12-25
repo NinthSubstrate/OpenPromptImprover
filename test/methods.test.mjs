@@ -74,7 +74,7 @@ test('methods that score versions say so, and are never added as a companion', (
     assert.equal(lib.METHOD[id].kind, 3, id);
   for (const t of lib.TECHNIQUES) {
     Object.assign(state, { engineId: t.id, templateId: t.tpl, combineMode: 'AUTO', autoCount: 3 });
-    for (const c of lib.resolveSynergy(t.id, 'Fix the bug in our API and test it').companions) assert.notEqual(lib.METHOD[c.spec.id].kind, 3, `${t.id} + ${c.spec.id}`);
+    for (const c of lib.resolveSynergy(t.id, 'Fix the bug in our API and test it').companions) assert.ok(lib.METHOD[c.spec.id].kind < 3, `${t.id} + ${c.spec.id}`);
   }
 });
 
@@ -113,4 +113,9 @@ test('a draft that sets its own format wins over the blueprint\'s format', () =>
     assert.doesNotMatch(out, /ask me about it before you start|Start with the answer, then|three to five bullets|400 to 600 words|under 150 words/, raw);
   }
   for (const raw of ['write an email to my landlord', 'plan a trip', 'fix my code', 'write a blog post about our product', 'explain how black holes work']) assert.doesNotMatch(lib.compilePromptLocal(raw).prompt, /They win over anything else/, raw);
+});
+
+test('our own untested methods are labeled weak, and nothing else is', () => {
+  assert.deepEqual(Object.keys(lib.METHOD).filter(id => lib.METHOD[id].kind === 4).sort(), ['metaception', 'say_no_first']);
+  assert.equal(lib.KINDS[4][0], 'Weak, experimental');
 });
