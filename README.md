@@ -21,7 +21,7 @@ It improves prompts with no connection. History, settings and backups stay in th
 
 - **Clear Prompt**, the default, works out what kind of task you have: an email, a summary, writing, code, a comparison, a plan, a lesson, data or a review. It keeps your words and adds a role, rules, an output format and a final check. Facts only you know are marked `[add]`.
 - **74 engines** add a named prompting method to your prompt, such as Chain-of-Verification, CO-STAR or Tree-of-Thoughts.
-- **Two methods of our own.** *METACEPTION* tells the AI that its prompt was improved automatically, and asks it to interpret, improve and check the prompt before answering. *Say No First* has the AI refuse and ask questions until it knows enough. We have not published test results for either yet.
+- **Two methods of our own.** *METACEPTION* tells the AI that its prompt was improved automatically, and asks it to interpret, improve and check the prompt before answering. *Say No First* has the AI refuse and ask questions until it knows enough. Both are experimental. METACEPTION did not help in our first test, on a small 1.7B model, and has not been tested on a strong one, so it is off by default.
 - **26 short lessons** explain when to use them.
 - **Tools** for comparing versions, catching dropped rules, hiding secrets, saving skills, and exporting to Markdown, JSON or DSPy.
 

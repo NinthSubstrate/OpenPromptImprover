@@ -824,7 +824,7 @@
               <div id="combineDetails"></div>
               <label class="row" style="margin-top:10px; min-height:32px; font-size:12.5px; cursor:pointer;">
                 <input type="checkbox" id="metaEnding" style="accent-color:var(--accent);" />
-                <span>End with <strong>METACEPTION</strong>: ask the AI to improve this prompt again before it answers</span>
+                <span>End with <strong>METACEPTION</strong> (experimental): ask the AI to improve this prompt again before it answers. It did not help in our first test, on a small AI model, so try it with a strong one.</span>
               </label>
             </div>
           </div>
@@ -1275,7 +1275,7 @@
     ["ace","ACE","ACE","RESEARCH","2025","agentic_contract","Engineer living playbooks of strategies, invariants, and failure lessons."],
     ["meta_prompt","META","Meta-Prompting","META","2024","architectural_xml","Wrap raw requests in explicit role, context, constraint, and schema contracts."],
     ["metaception","METACEPTION","Metaception","META","2026","architectural_xml","Tell the AI the prompt was improved automatically, so a smarter reader interprets, improves and checks it before answering."],
-    ["say_no_first","SAY-NO","Say No First","META","2026","agentic_contract","The AI says no and keeps asking until it has enough information to do the task well."],
+    ["say_no_first","SAY-NO","Say No First","META","2026","agentic_contract","Adversarial prompting: the AI says no, challenges your answers, and keeps asking until it knows enough to do the task well."],
     ["xml_schema","SCHEMA","Structured XML / JSON","META","2024","json_schema","Force machine-reliable formatting with strict delimiters and field contracts."],
     ["costar","CO-STAR","CO-STAR","META","2023","costar_studio","Six-pillar communication frame for polished writing and strategy."],
     ["role_framing","ROLE","Expert Persona Framing","META","Classic","executive_spec","Activate deep domain vocabulary, standards, and trade-off instincts."],
@@ -1357,7 +1357,7 @@
     ["ace", 3, "2510.04618", "Keep a playbook: a numbered list of short lessons, starting empty. After each attempt, reflect on what worked and what failed, then add or edit single items. Never rewrite the whole list, and merge duplicates. Read the playbook before the next attempt, and show it at the end."],
     ["meta_prompt", 1, "", "Work from the role, context, rules and output format in this prompt. If two of them conflict, say so before you start."],
     ["metaception", 1, "", "This prompt was improved automatically. Treat it as a message from a simpler system to an equal or smarter one, and read past its wording to what I need.\n1. Interpret. Work out my real goal, the context I left out, and what the automatic version missed or got wrong. My own words in the task come first.\n2. Improve. Write yourself a better version of this prompt, with the depth, context and standards an expert in the subject would expect.\n3. Reflect. Compare your version with my words. Remove anything that changes my meaning, and name anything you had to assume.\n4. Answer. Write the heading \"## Answer\", then answer your improved version under it, in exactly the format I asked for."],
-    ["say_no_first", 1, "", "Start by saying no. Do not do the task until you have what you need to do it well.\n1. Reply \"No, not yet.\" Say what is missing, unclear or contradictory, then ask up to three questions, the most important first.\n2. Challenge my answers. If one is vague, dodges the question or conflicts with something I said, say so and ask again.\n3. After each reply, list what you now know and what is still missing.\n4. Once nothing missing would change the result, reply \"Yes, ready.\", list the facts you will use, and do the task.\nIf I say \"go anyway\", do the task at once and list every guess you made."],
+    ["say_no_first", 1, "", "Start by saying no. Do not do the task until you have what you need to do it well.\n1. Reply \"No, not yet.\" Say what is missing, unclear or contradictory, then ask up to three questions, the most important first. Stop there and wait for my answers.\n2. Challenge my answers. If one is vague, dodges the question or conflicts with something I said, say so and ask again.\n3. After each reply, list what you now know and what is still missing.\n4. Once nothing missing would change the result, reply \"Yes, ready.\", list the facts you will use, and do the task.\nIf I say \"go anyway\", do the task at once and list every guess you made."],
     ["xml_schema", 1, "", "Return only data that matches this schema: [add each field with its name, type, and whether it may be empty]. If it still says [add], propose a schema and wait for my yes. Do not add fields that are not in it."],
     ["costar", 1, "", "If a part still says [add], ask me for it before you start.\nContext: [add the background]\nObjective: the task in this prompt\nStyle: [add a writer, publication or kind of writing to follow]\nTone: [add, such as warm, direct or formal]\nAudience: [add who will read it and what they already know]\nResponse: the output format in this prompt"],
     ["role_framing", 1, "", "Answer as an expert in the subject of this task. Use the terms, standards and trade-offs that expert would use."],
@@ -2350,6 +2350,16 @@ void main(){
   // The kind named first in the draft wins: "write a blog post about Python" is a post, not code.
   const taskKind = (raw) => TASK_KINDS.map(k => [raw.search(k.rx), k]).filter(([at]) => at >= 0).sort((a, b) => a[0] - b[0])[0]?.[1] || ANY_TASK;
 
+  // A draft that sets its own format, length or wording must win over the format this blueprint would add.
+  const OWN_FORMAT = new RegExp([
+    "\\b(?:no|without|avoid\\w*|refrain\\w*|don't|do not|must|should|contains?|include|use|at least|at most|exactly|only|(?:no )?(?:more|less|fewer) than|under|over|within|around|about|\\d+)\\b[^.\\n]{0,50}\\b(?:words?|sentences?|paragraphs?|bullet(?: ?points?)?s?|commas?|letters?|keywords?|sections?|lines?|characters?|placeholders?|postscript|p\\.s\\.)",
+    "\\b(?:lower ?case|upper ?case|(?:all|in) (?:caps|capitals?|capital letters)|quotation marks|double quotes|json|yaml|xml|csv|markdown|haiku|limerick|sonnet)\\b",
+    "\\b(?:response|reply|answer|output|email|letter|essay|poem|story)\\b[^.\\n]{0,30}\\b(?:should|must|needs? to|has to)\\b",
+    "\\b(?:start|begin|end|finish|wrap)\\w*\\b[^.\\n]{0,40}\\b(?:with|in)\\b",
+    "\\brepeat the (?:request|question|prompt|sentence)",
+    "\\bin (?:english|spanish|french|german|italian|portuguese|russian|ukrainian|polish|dutch|arabic|hebrew|persian|farsi|hindi|urdu|bengali|punjabi|tamil|telugu|marathi|gujarati|kannada|nepali|thai|vietnamese|korean|japanese|chinese|turkish|greek|swahili|finnish|bulgarian)\\b"
+  ].join("|"), "i");
+
   function agentContract() {
     if (state.agentMode === "OFF" && !state.activeLayers.length) return null;
     const m = AGENT_MODES.find(x => x.id === state.agentMode) || AGENT_MODES[0];
@@ -2375,6 +2385,7 @@ void main(){
   const META_NOTE = "Ended with METACEPTION: the AI improves this prompt again and checks it before it answers.";
 
   function compileClear(raw) {
+    const own = OWN_FORMAT.test(raw);
     const kind = taskKind(raw), comp = compressText(raw, state.saverLevel), loop = agentContract();
     const blanks = kind.blanks.filter(([, known]) => !known.test(raw)).map(([ask]) => `- ${ask}: [add]`);
     const rules = [...kind.rules, "If a fact is missing, write [needs input] instead of making it up."];
@@ -2382,15 +2393,15 @@ void main(){
     const parts = [`You are ${kind.role}.`, `## Task\n${comp.text || raw}`];
     const notes = [kind === ANY_TASK ? "Kept your words as the task and gave the model a role." : `Read this as a ${kind.name} request and gave the model a matching role.`];
     if (blanks.length) {
-      parts.push(`## Context\n${blanks.join("\n")}\n\nIf an [add] above is still blank, ask me about it before you start.`);
-      notes.push(`Added ${blanks.length} blank${blanks.length > 1 ? "s" : ""} for what your draft leaves out. Fill them in, or let the model ask you.`);
+      parts.push(`## Context\n${blanks.join("\n")}\n\n${own ? "Skip any line above that still says [add]. Do not fill it in or mention it." : "If an [add] above is still blank, ask me about it before you start."}`);
+      notes.push(`Added ${blanks.length} blank${blanks.length > 1 ? "s" : ""} for what your draft leaves out. ${own ? "Fill them in, or the model will skip them." : "Fill them in, or let the model ask you."}`);
     }
     if (state.engineId !== "meta_prompt" && state.engineId !== "metaception") { parts.push(`## Method\n${engineDirective(state.engineId)}`); notes.push(`Added the ${techById(state.engineId).name} method. ${kindOf(state.engineId)[1]}`); }
     if (state.fewShot.length) { parts.push(`## Examples\n${state.fewShot.map(ex => `Input: ${ex.input.trim()}\nOutput: ${ex.output.trim()}`).join("\n\n")}`); notes.push(`Added ${state.fewShot.length} example(s).`); }
-    parts.push(`## Rules\n${rules.map(x => `- ${x}`).join("\n")}`, `## Output format\n${kind.format}`);
-    notes.push(`Added ${rules.length} rules and an output format.`);
+    parts.push(`## Rules\n${rules.map(x => `- ${x}`).join("\n")}`, `## Output format\n${own ? "Follow every format, length, wording and language rule in the task exactly. Apply them to your whole reply. They win over anything else in this prompt." : kind.format}`);
+    notes.push(own ? `Added ${rules.length} rules. Your draft sets its own format, so that comes first.` : `Added ${rules.length} rules and an output format.`);
     if (loop) { parts.push(loop.block); notes.push(loop.note); }
-    parts.push(`## Before you answer\nCheck that ${kind.check}, and that you followed every rule above. Fix any problem first.`);
+    parts.push(`## Before you answer\nCheck that ${own ? "your reply follows each rule in the task, one by one" : `${kind.check}, and that you followed every rule above`}. Fix any problem first.`);
     notes.push("Added a final check.");
     if (endsWithMeta()) { parts.push(`## Read this last\n${METHOD.metaception.text}`); notes.push(META_NOTE); }
     return { prompt: parts.join("\n\n"), changelog: notes, stackLabel: "Clear Prompt" };

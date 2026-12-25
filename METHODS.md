@@ -26,7 +26,7 @@ This prompt was improved automatically. Treat it as a message from a simpler sys
 
 ```text
 Start by saying no. Do not do the task until you have what you need to do it well.
-1. Reply "No, not yet." Say what is missing, unclear or contradictory, then ask up to three questions, the most important first.
+1. Reply "No, not yet." Say what is missing, unclear or contradictory, then ask up to three questions, the most important first. Stop there and wait for my answers.
 2. Challenge my answers. If one is vague, dodges the question or conflicts with something I said, say so and ask again.
 3. After each reply, list what you now know and what is still missing.
 4. Once nothing missing would change the result, reply "Yes, ready.", list the facts you will use, and do the task.

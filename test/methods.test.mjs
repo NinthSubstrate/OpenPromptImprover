@@ -103,4 +103,14 @@ test('METACEPTION is always the last thing the AI reads', () => {
   state.metaEnding = false;
 });
 
-test('Say No First refuses, challenges answers and has a way out', () => says('say_no_first', /^Start by saying no\./, /up to three questions/, /Challenge my answers/, /Yes, ready/, /go anyway/));
+test('Say No First refuses, challenges answers and has a way out', () => says('say_no_first', /^Start by saying no\./, /up to three questions/, /wait for my answers/, /Challenge my answers/, /Yes, ready/, /go anyway/));
+
+test('a draft that sets its own format wins over the blueprint\'s format', () => {
+  state.engineId = 'meta_prompt'; state.templateId = 'clear_prompt'; state.metaEnding = false;
+  for (const raw of ['Write a haiku about lions. Do not use any commas.', 'Summarize this report in exactly 4 bullet points', 'Write a blog post about tea in all lowercase letters', 'Write an email to my boss in under 80 words', 'Explain tides. Your answer must end with "The end."']) {
+    const out = lib.compilePromptLocal(raw).prompt;
+    assert.match(out, /They win over anything else in this prompt/, raw);
+    assert.doesNotMatch(out, /ask me about it before you start|Start with the answer, then|three to five bullets|400 to 600 words|under 150 words/, raw);
+  }
+  for (const raw of ['write an email to my landlord', 'plan a trip', 'fix my code', 'write a blog post about our product', 'explain how black holes work']) assert.doesNotMatch(lib.compilePromptLocal(raw).prompt, /They win over anything else/, raw);
+});
