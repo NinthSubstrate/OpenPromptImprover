@@ -349,7 +349,8 @@
 
   .grad-text { background: var(--grad-text); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .hero-ribbon { margin-bottom: 16px; }
-  .card:has(#enhancedPrompt) { scroll-margin-top: 92px; }
+  .fresh { animation: freshGlow 0.9s ease-out; }
+  @keyframes freshGlow { from { box-shadow: 0 0 0 3px var(--accent-2); } to { box-shadow: 0 0 0 3px transparent; } }
   .hero-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
   .stat-tile {
     padding: 12px 10px; border-radius: var(--radius-md);
@@ -758,7 +759,7 @@
       <div class="card" style="padding:11px 14px; margin-bottom:14px;">
         <div class="row-between" style="margin-bottom:7px;">
           <span class="label-sm" style="margin:0;">⚡ 1-Tap Chained Pipelines</span>
-          <span class="muted" id="activePipelineNote">Click any pipeline to configure Engine + Template + Saver + Agent Loop</span>
+          <span class="muted" id="activePipelineNote">Tap one to improve your prompt with that recipe</span>
         </div>
         <div class="chip-row scroll-x" id="pipelineStrip"></div>
       </div>
@@ -800,7 +801,7 @@
           <!-- Engine + Target + Template + Combined Mode -->
           <div class="card">
             <div class="card-title">
-              <span class="card-title-left">⟁ Optimization Engine & Synergy Stack</span>
+              <span class="card-title-left">⟁ Optimization Engine</span>
               <button class="btn btn-sm" id="btnInspectCurrent">Inspect</button>
             </div>
 
@@ -825,7 +826,7 @@
             <!-- Combined Mode Panel -->
             <div style="padding:11px; border-radius:14px; background:var(--bg-input); border:1px solid var(--border);">
               <div class="row-between" style="margin-bottom:8px;">
-                <span class="label-sm" style="margin:0;">✦ Combined Mode · Auto-Ranked Synergy</span>
+                <span class="label-sm" style="margin:0;">✦ One Engine or Several</span>
                 <div class="row" id="combineModeBtns">
                   <button class="chip active" data-cmode="OFF">Single</button>
                   <button class="chip" data-cmode="AUTO">Auto Synergy</button>
@@ -995,7 +996,7 @@
 
             <div id="staleNote" class="muted" role="status" style="margin-bottom:6px;"></div>
             <div id="paneOutFormatted">
-              <textarea id="enhancedPrompt" aria-label="Improved prompt" class="output-area" placeholder="Hit 'Compile & Improve Prompt' (or Ctrl+Enter) to generate a structured, synergy-enhanced prompt with full agent/loop & context scaffolding..."></textarea>
+              <textarea id="enhancedPrompt" aria-label="Improved prompt" class="output-area" placeholder="Hit 'Compile & Improve Prompt' (or Ctrl+Enter) to get a structured prompt. It uses the engine, agent loop and context rules you set."></textarea>
             </div>
             <div id="paneOutDiff" style="display:none;">
               <div class="row-between" style="margin-bottom:6px;">
@@ -1014,6 +1015,7 @@
             </div>
 
             <div id="regressionStrip" class="reg-strip reg-ok" role="status" aria-live="polite" style="margin-top:10px; display:none;"></div>
+            <button class="btn btn-primary" id="btnImproveAgain" style="width:100%; margin-top:10px; display:none;">✦ Improve Again</button>
 
             <div class="row-between" style="margin-top:10px;">
               <div class="row">
@@ -1714,7 +1716,9 @@
     byoModels: { ...DEFAULT_MODELS },
     rawPrompt: "",
     enhancedPrompt: "",
-    madeWith: null, // The loop and rules the result was made with. Null when nobody knows.
+    madeWith: null, // The engines, loop and rules the result was made with. Null when nobody knows.
+    more: { facts:{}, rules:[] }, // What Improve Again added to this draft's result: answers to its blanks, and extra rules.
+    madeHere: false, // True while the result is exactly what this app built, so a changed setting can rebuild it.
     resultSaved: false, // False once the result differs from what History got, as after a hand edit.
     engineId: "meta_prompt",
     metaEnding: false,
@@ -1753,8 +1757,13 @@
   });
 
   const saverOf = (v) => ["OFF","BALANCED","AGGRESSIVE","ULTRA"].includes(v) ? v : "OFF";
-  // How a result was made: its loop and rule text, and what an export says about them. Anything else in its place is dropped.
-  const madeOf = (m) => m && Array.isArray(m.text) && typeof m.text[0] === "string" && typeof m.text[1] === "string" && (m.loop === null || (m.loop && typeof m.loop === "object" && typeof m.loop.mode === "string" && Array.isArray(m.loop.guards))) && Array.isArray(m.rules) && m.rules.every(x => typeof x === "string") ? m : null;
+  const moreOf = (m) => ({
+    facts: Object.fromEntries(Object.entries(m?.facts && typeof m.facts === "object" ? m.facts : {}).filter(([, v]) => typeof v === "string")),
+    rules: Array.isArray(m?.rules) ? m.rules.filter(x => typeof x === "string") : []
+  });
+  const combineOf = (v) => ["OFF","AUTO","MANUAL"].includes(v) ? v : "OFF";
+  // How a result was made: its engines, its loop and rule text, and what an export says about them. Anything else in its place is dropped.
+  const madeOf = (m) => m && Array.isArray(m.text) && typeof m.text[0] === "string" && typeof m.text[1] === "string" && (m.loop === null || (m.loop && typeof m.loop === "object" && typeof m.loop.mode === "string" && Array.isArray(m.loop.guards))) && [m.rules, m.engines || []].every(list => Array.isArray(list) && list.every(x => typeof x === "string")) ? m : null;
   function sanitizeLoadedState(saved) {
     const base = defaultState();
     if (!saved || typeof saved !== "object") return base;
@@ -1774,7 +1783,9 @@
     out.activeLayers = out.activeLayers.filter(id => CONTEXT_LAYERS.some(l => l.id === id));
     if (!AGENT_MODES.some(m => m.id === out.agentMode)) out.agentMode = "OFF";
     out.saverLevel = saverOf(out.saverLevel);
-    out.madeWith = madeOf(out.madeWith);
+    out.combineMode = combineOf(out.combineMode);
+    out.autoCount = clamp(Math.round(Number(out.autoCount)) || base.autoCount, 1, 3);
+    out.madeWith = madeOf(out.madeWith); out.madeHere = out.madeHere === true; out.more = moreOf(out.more);
     // Guards used to work with the loop off. They are part of the loop now, so one that was on switches on the mildest loop.
     if (out.agentMode === "OFF" && out.activeLayers.some(isGuard)) out.agentMode = "SINGLE_AGENT";
     for (const k of ["agentTools","agentStop","agentCheck","agentState"]) out[k] = typeof out[k] === "string" ? out[k] : "";
@@ -2677,16 +2688,45 @@ void main(){
   }
   const loopSetup = () => ({ passes:state.agentMaxIter, stop:state.agentStop, tools:state.agentTools, check:state.agentCheck, file:state.agentState, stall:state.agentStall, layers:[...state.activeLayers] });
 
+  // The engines a prompt made now would use, the main one first. Clear Prompt takes no companions.
+  const enginesNow = () => [state.engineId, ...(state.templateId === "clear_prompt" ? [] : resolveSynergy(state.engineId, state.rawPrompt).companions.map(c => c.spec.id))];
+  // The engines in the result on screen. One from before this was recorded is read by its method headings. Null when nobody knows.
+  const enginesMade = () => {
+    if (!state.enhancedPrompt) return null;
+    if (state.madeWith?.engines) return state.madeWith.engines;
+    const ids = Array.from(state.enhancedPrompt.matchAll(/^<method name="([^"\n]+)">$/gm), m => allTechniques().find(t => t.name === m[1])?.id).filter(Boolean);
+    return ids.length ? Array.from(new Set([state.engineId, ...ids])) : null;
+  };
+  const sumOf = (text) => { let h = 5381; for (let i = 0; i < text.length; i++) h = (h * 33 ^ text.charCodeAt(i)) >>> 0; return h; };
+  const stackOf = (ids) => ids.map(id => techById(id).code).join("+");
+
   // Settings can change after a result was made. The script runs with the settings of now, and the other exports describe the result as it was made.
   const madeWith = () => {
     const loop = agentLoop(), ctx = contextRules(), mode = state.agentMode;
     return {
+      engines: enginesNow(), sum: sumOf(compilePromptLocal(state.rawPrompt).prompt),
       text: [loop?.body || "", ctx?.body || "", !!ctx?.first],
       loop: loop && { mode, maxIterations:state.agentMaxIter, stopCondition:oneLine(state.agentStop) || AGENT_MODES.find(m => m.id === mode).stop, checkCommand:oneLine(state.agentCheck), progressFile:oneLine(state.agentState), sameFailureLimit:state.activeLayers.includes("STALL_BREAKER") ? state.agentStall : 0, allowedTools:oneLine(state.agentTools), guards:state.activeLayers.filter(isGuard) },
       rules: state.activeLayers.filter(x => !isGuard(x))
     };
   };
   const setupChanged = () => !!state.enhancedPrompt && !!state.madeWith && String(state.madeWith.text) !== String(madeWith().text);
+  // What to say when the result on screen no longer matches the settings. Empty when it does.
+  function staleText() {
+    if (!state.enhancedPrompt) return "";
+    const made = enginesMade(), now = enginesNow(), extra = (made || []).slice(1).filter(id => !now.includes(id));
+    if (extra.length && state.combineMode === "OFF") return `This result still has engines that Single mode leaves out: ${extra.map(id => techById(id).name).join(", ")}. Improve again to remove them.`;
+    if (setupChanged()) return `You changed the agent loop or the context rules after this result was made. Improve again to use them here.${state.agentMode === "OFF" ? "" : " The loop script already does."}`;
+    const sum = state.madeWith?.sum;
+    return sum && sum !== madeWith().sum ? "Your settings have changed since this result was made. Improve again to use them here." : "";
+  }
+  // The result on screen, built again with the settings of now. Null when that changes nothing, or when it is not ours to replace: edited, loaded, or written by a live AI.
+  function remade() {
+    if (!state.madeHere || !state.enhancedPrompt) return null;
+    const next = compilePromptLocal(state.rawPrompt);
+    return next.prompt === state.enhancedPrompt ? null : next;
+  }
+  const pipelineOn = (p) => state.engineId === p.tech && state.templateId === p.tpl && state.saverLevel === saverOf(p.saver) && state.agentMode === (p.agent || "OFF") && state.extraConstraint === (p.extra || "");
   // Puts one section of a prompt in place of its old version, and leaves the rest alone.
   function swapSection(text, title, was, now) {
     const tag = title.toLowerCase().replace(/ /g, "_"), wrap = (body, tags) => tags ? `<${tag}>\n${body}\n</${tag}>` : `## ${title}\n${body}`;
@@ -2748,7 +2788,41 @@ void main(){
     return { prompt: parts.join("\n\n"), changelog: notes, stackLabel: "Clear Prompt", ending: extra ? parts.at(-1) : "" };
   }
 
+  /* Improve Again. Running a result through the compiler a second time only nests one prompt in another. What a result lacks is
+     the facts in its blanks, and a word on what should be better. Both are added to the prompt that is already there. */
+  const QUICK_FIXES = [
+    ["shorter", "Shorter", "Keep it as short as you can without losing a needed fact. This beats any length given elsewhere."],
+    ["detail", "More detail", "Go deeper: give the reason for each main point, and one concrete example. This beats any length limit given elsewhere."],
+    ["simple", "Simpler words", "Use everyday words and short sentences. Explain any term a beginner would not know."],
+    ["options", "Three versions", "Give three clearly different versions, and say which one you would pick and why."],
+    ["check", "Stricter check", "Before you finish, compare every name, number and claim with what you were given. Mark anything you could not confirm."]
+  ];
+  const blanksIn = (text) => Array.from(new Set([...text.matchAll(/^- ([^\n]{1,200}): \[add\]$/gm), ...text.matchAll(/\[add ([^\]\n]{1,300})\]/g)].map(m => m[1]))).slice(0, 12);
+  function withMore(text, more) {
+    let out = text;
+    for (const [ask, answer] of Object.entries(more.facts)) {
+      if (answer.trim()) out = out.split(`- ${ask}: [add]`).join(`- ${ask}: ${oneLine(answer)}`).split(`[add ${ask}]`).join(answer.trim());
+    }
+    if (out !== text && !/: \[add\]$/m.test(out)) out = out.replace(/\n{1,2}(?:If an \[add\] above is still blank, ask me about it before you start\.|Skip any line above that still says \[add\]\. Do not fill it in or mention it\.)/, "");
+    const lines = more.rules.filter(x => !out.includes(`- ${x}`)).map(x => `- ${x}`).join("\n");
+    if (!lines) return out;
+    // The draft is part of the prompt, and may have rules of its own. Those are not ours to add to.
+    const draft = state.rawPrompt.trim(), from = draft ? out.indexOf(draft) : -1;
+    const ends = Array.from(out.matchAll(/^(?:## (?:Rules|Also follow)|<(?:rules|constraints|also_follow)>)\n(?:(?!\n\n## |\n<\/)[\s\S])*/gm)).filter(m => from < 0 || m.index < from || m.index >= from + draft.length).map(m => m.index + m[0].length);
+    if (ends.length) return `${out.slice(0, ends[0])}\n${lines}${out.slice(ends[0])}`;
+    const last = out.search(/\n\n(?:## Read this last|<read_this_last>)\n/), at = last < 0 ? out.length : last;
+    return `${out.slice(0, at)}\n\n${/^<task>$/m.test(out) ? `<also_follow>\n${lines}\n</also_follow>` : `## Also follow\n${lines}`}${out.slice(at)}`;
+  }
+  function moreNotes(more) {
+    const n = Object.values(more.facts).filter(x => x.trim()).length, names = more.rules.map(x => QUICK_FIXES.find(q => q[2] === x)?.[1] || x);
+    return [n && `Filled in ${n} blank${n > 1 ? "s" : ""} with your answers.`, names.length && `Added what you asked for: ${names.join("; ")}.`].filter(Boolean);
+  }
   function compilePromptLocal(rawInput) {
+    const r = compileDraft(rawInput);
+    return { ...r, prompt: withMore(r.prompt, state.more), changelog: [...r.changelog, ...moreNotes(state.more)] };
+  }
+
+  function compileDraft(rawInput) {
     const raw = (rawInput || "").trim();
     if (state.templateId === "clear_prompt") return compileClear(raw);
     const tpl = templateById(state.templateId);
@@ -3234,14 +3308,14 @@ void main(){
 
   function buildExport(fmt) {
     const out = state.enhancedPrompt || state.rawPrompt || "";
-    const p = techById(state.engineId);
+    const engines = enginesMade() || enginesNow(), p = techById(engines[0]);
     const tpl = templateById(state.templateId);
     const sc = scorePrompt(out);
     if (fmt === "clean") return out;
     if (fmt === "loop_sh") return loopScript(out);
     const { loop, rules:rulesOn } = state.enhancedPrompt && state.madeWith || madeWith();
     if (fmt === "md") return `# ${tpl.title}\n\n- **Engine:** ${p.code} (${p.name})\n- **Target:** ${state.targetModel}\n- **Score:** ${sc.total}/100 (${sc.grade})\n- **Agent Loop:** ${loop ? `${loop.mode} (≤${loop.maxIterations}x)` : "Off"}\n\n---\n\n${out}`;
-    if (fmt === "json") return JSON.stringify({ app:"Prompter Improver", engine:p.id, stack:resolveSynergy(state.engineId, state.rawPrompt).label, template:tpl.id, targetModel:state.targetModel, agentLoop:loop, contextRules:rulesOn, qualityScore:sc.total, prompt:out }, null, 2);
+    if (fmt === "json") return JSON.stringify({ app:"Prompter Improver", engine:p.id, stack:stackOf(engines), template:tpl.id, targetModel:state.targetModel, agentLoop:loop, contextRules:rulesOn, qualityScore:sc.total, prompt:out }, null, 2);
     if (fmt === "api_json") return JSON.stringify(apiRequest(state.byoProvider, state.byoProvider === "anthropic" ? [{ type:"text", text:out, cache_control:{ type:"ephemeral" } }] : out, "{{user_input}}"), null, 2);
     if (fmt === "skill_md") return `---\nname: ${skillName(tpl.title)}\ndescription: ${JSON.stringify(String(tpl.desc || tpl.title).replace(/[<>]/g, "").replace(/\s+/g, " ").slice(0, 1000))}\n---\n\n# ${tpl.title}\n\n${out}\n`;
     const yamlList = (key, list, pad = "") => `${pad}${key}:${list.length ? `\n${list.map(x => `${pad}  - ${x}`).join("\n")}` : " []"}\n`;
@@ -3261,7 +3335,7 @@ void main(){
       openSettingsModal();
       return;
     }
-    const localDraft = compilePromptLocal(raw);
+    const localDraft = compilePromptLocal(raw), made = madeWith();
     // The ending speaks to the AI that will do the task, so the AI that rewrites the prompt never sees it. It is added to the result.
     const ending = localDraft.ending, layout = ending ? localDraft.prompt.slice(0, -ending.length).trimEnd() : localDraft.prompt;
     const engine = OPT_IN.includes(state.engineId) ? "meta_prompt" : state.engineId;
@@ -3279,13 +3353,13 @@ void main(){
         toast("Your draft changed while the model worked. Its answer is in History.", "◷");
         return;
       }
-      applyCompiledResult(result, notes, localDraft.stackLabel, cut ? "Live API, cut off" : "Live API");
+      applyCompiledResult(result, notes, localDraft.stackLabel, cut ? "Live API, cut off" : "Live API", made);
       if (cut) toast(CUT_NOTE, "⚠");
     } catch (err) {
       if (err.name === "AbortError") toast("Cancelled.", "■");
       else {
         toast(`Live API failed (${err.message}). Used local compiler.`, "⚠");
-        if ($("#rawPrompt").value.trim() === raw) applyCompiledResult(localDraft.prompt, localDraft.changelog, localDraft.stackLabel, "Local Fallback");
+        if ($("#rawPrompt").value.trim() === raw) applyCompiledResult(localDraft.prompt, localDraft.changelog, localDraft.stackLabel, "Local Fallback", made);
       }
     } finally {
       activeRunAbort = null;
@@ -3320,6 +3394,22 @@ void main(){
     if (tab === "skills") renderSkills();
     if (tab === "lab") renderLab();
   }
+
+  // The header stays on top of the page, and is taller on a phone.
+  const headerEnd = () => $("header").offsetHeight + (parseFloat(getComputedStyle($("header")).top) || 0);
+  function showResult() {
+    const el = $("#enhancedPrompt");
+    if (!onScreen(el) || el.getBoundingClientRect().top < headerEnd()) showCard("#enhancedPrompt");
+  }
+  // Goes to the Studio and brings one card into view, so that what a button changed can be seen.
+  function showCard(sel) {
+    const here = $("#view-studio").classList.contains("active"); // From another tab it jumps: there is nothing in between to scroll past.
+    switchTab("studio");
+    const card = $(sel).closest(".card");
+    card.style.scrollMarginTop = `${headerEnd() + 14}px`;
+    card.scrollIntoView({ behavior: here && !reducedMotion() ? "smooth" : "instant", block: "start" });
+  }
+  function needs(msg, sel) { toast(msg, "⚠"); $(sel)?.focus(); }
 
   function updateCounters() {
     $("#navHistCount").textContent = state.history.length;
@@ -3404,7 +3494,7 @@ void main(){
       if (state.wrapperTags.includes(t)) state.wrapperTags = state.wrapperTags.filter(x => x !== t);
       else state.wrapperTags.push(t);
       btn.classList.toggle("active");
-      saveState();
+      settingsChanged(); saveState();
     });
 
     // Saver strip
@@ -3449,11 +3539,12 @@ void main(){
     $("#contextHint").style.display = missing.length ? "" : "none";
     $("#contextHintText").textContent = `Often used with ${m.label}: ${missing.map(l => l.code).join(", ")}.`;
     $("#btnAddContext").onclick = () => { state.activeLayers = [...state.activeLayers, ...missing.map(l => l.id)]; renderAgentControls(); saveState(); $("#contextLayerStrip .chip").focus({ preventScroll:true }); };
-    loopSettingsChanged();
+    settingsChanged();
   }
 
   function renderCombinePanel() {
     $$("#combineModeBtns [data-cmode]").forEach(b => b.classList.toggle("active", b.dataset.cmode === state.combineMode));
+    settingsChanged();
     $$("[data-opt]").forEach(x => { x.checked = x.dataset.opt === optIn(); });
     $("#engineKind").textContent = kindOf(state.engineId)[1];
     $("#wrapperNote").textContent = state.templateId === "clear_prompt" ? "These tags apply to the XML blueprints. Clear Prompt picks its own sections." : "";
@@ -3467,7 +3558,7 @@ void main(){
       return;
     }
     if (state.combineMode === "OFF") {
-      box.innerHTML = `<div class="muted">Single-engine spine: <strong>${esc(syn.primary.code)}</strong>. Switch to Auto Synergy to add methods that work alongside it.</div>`;
+      box.innerHTML = `<div class="muted">Uses <strong>${esc(syn.primary.code)}</strong> only. Auto Synergy adds engines that work alongside it.</div>`;
       return;
     }
     if (state.combineMode === "AUTO") {
@@ -3508,9 +3599,15 @@ void main(){
     state.saverLevel = saverOf(p.saver);
     setLoop(p.agent, p);
     state.extraConstraint = p.extra || "";
-    $("#activePipelineNote").textContent = `Active: ${p.label} (${p.steps})`;
     renderSelects(); renderStudioStrips(); renderAgentControls(); renderCombinePanel(); syncLiveMetrics(); saveState();
-    toast(`Pipeline applied: ${p.label}`, "⚡");
+    if (!$("#rawPrompt").value.trim()) {
+      showCard("#rawPrompt"); $("#rawPrompt").focus({ preventScroll: true });
+      toast(`${p.label} is set. Write your prompt here, then press Improve.`, "⚡");
+      return;
+    }
+    switchTab("studio");
+    $("#btnCompile").click();
+    showResult();
   }
 
   function renderScore(sc, sourceLabel, beforeScore = null) {
@@ -3533,10 +3630,11 @@ void main(){
   // A result belongs to the draft it was made from. Once the draft changes, copying or sending it would use the wrong prompt.
   function dropResult() {
     if (revealTimer) { clearInterval(revealTimer); revealTimer = null; }
+    state.more = { facts:{}, rules:[] };
     if (!state.enhancedPrompt) return;
     const old = state.enhancedPrompt.trim(), from = state.rawPrompt.trim();
-    if (from && old && !state.resultSaved && !state.history.some(h => h.enhanced === old)) saveHistoryRecord(from, old, scorePrompt(from).total, scorePrompt(old).total, "Edited");
-    state.enhancedPrompt = ""; state.madeWith = null; $("#enhancedPrompt").value = "";
+    if (from && old && !state.resultSaved && !state.history.some(h => h.enhanced === old)) saveHistoryRecord(from, old, scorePrompt(from).total, scorePrompt(old).total, state.madeHere ? stackOf(enginesMade() || enginesNow()) : "Edited");
+    state.enhancedPrompt = ""; state.madeWith = null; state.madeHere = false; $("#enhancedPrompt").value = "";
     $("#changelogCard").style.display = "none";
     $("#compileStatus").textContent = `Your draft changed, so its old result was cleared.${state.history.some(h => h.enhanced === old) ? " You can find it in History." : ""}`;
     setOutView(currentOutView);
@@ -3606,7 +3704,7 @@ void main(){
         }
       }
     }
-    loopSettingsChanged();
+    settingsChanged();
   }
 
   function renderExportPane() {
@@ -3619,10 +3717,38 @@ void main(){
       : buildWordDiff(state.rawPrompt, state.enhancedPrompt);
   }
 
-  // Says so when the loop or the rules are no longer the ones in the result, and keeps an open export up to date.
-  function loopSettingsChanged() {
-    $("#staleNote").textContent = setupChanged() ? `You changed the agent loop or the context rules after this result was made. Improve again to use them here.${state.agentMode === "OFF" ? "" : " The loop script already does."}` : "";
+  // Every button that changes a setting ends here. A result made here is built again at once. Any other result gets a note saying what to do.
+  let updatedAt = 0;
+  function settingsChanged() {
+    const next = remade();
+    if (next) showRemade(next);
+    $("#staleNote").textContent = staleText() || (Date.now() - updatedAt < 4000 ? "✓ Updated to match your settings." : "");
+    const on = allPipelines().filter(pipelineOn).map(p => p.id);
+    $$("#pipelineStrip [data-pipe]").forEach(b => { b.classList.toggle("active", on.includes(b.dataset.pipe)); b.setAttribute("aria-pressed", String(on.includes(b.dataset.pipe))); });
+    const p = allPipelines().find(pipelineOn);
+    $("#activePipelineNote").textContent = p ? `Active: ${p.label} (${p.steps})` : "Tap one to improve your prompt with that recipe";
+    const gaps = blanksIn(state.enhancedPrompt).length;
+    $("#btnImproveAgain").style.display = state.enhancedPrompt.trim() ? "" : "none";
+    $("#btnImproveAgain").textContent = `✦ Improve Again${gaps ? ` · ${gaps} blank${gaps > 1 ? "s" : ""} to fill` : ""}`;
     if (currentOutView === "export") renderExportPane();
+  }
+  const onScreen = (el) => { const r = el.getBoundingClientRect(); return r.height > 0 && r.top < window.innerHeight * 0.75 && r.bottom > 120; };
+  function showRemade(next) {
+    const el = $("#enhancedPrompt"), old = state.enhancedPrompt, text = next.prompt;
+    if (revealTimer) { clearInterval(revealTimer); revealTimer = null; }
+    state.enhancedPrompt = text; state.madeWith = madeWith(); state.resultSaved = false; updatedAt = Date.now();
+    lastChangelog = next.changelog;
+    $("#changelogList").innerHTML = lastChangelog.map(c => `<li>${esc(c)}</li>`).join("");
+    el.value = text;
+    // Scrolls the box to the first change, or the prompt would look the same as before.
+    let at = 0;
+    while (at < old.length && old[at] === text[at]) at++;
+    el.scrollTop = Math.max(0, el.scrollHeight * at / (text.length || 1) - el.clientHeight / 3);
+    el.classList.remove("fresh"); void el.offsetWidth; el.classList.add("fresh");
+    if (currentOutView === "diff") renderDiffView();
+    syncLiveMetrics();
+    const typing = document.activeElement?.matches?.("textarea,input[type=text]");
+    if (!typing && !$("#toastBox .toast") && $("#view-studio").classList.contains("active") && !onScreen($("#enhancedPrompt").closest(".card"))) toast("Your improved prompt now uses this setting.", "✓");
   }
 
   function setOutView(v) {
@@ -3644,8 +3770,11 @@ void main(){
     $("#compileStatus").innerHTML = busy ? `<span class="spinner"></span> ${esc(msg)}` : esc(msg);
   }
 
-  function applyCompiledResult(text, changelog, stackLabel, sourceLabel) {
-    state.enhancedPrompt = text; state.madeWith = madeWith();
+  function applyCompiledResult(text, changelog, stackLabel, sourceLabel, made = madeWith(), here = !sourceLabel.startsWith("Live API")) {
+    // A result edited by hand goes to History before a new one takes its place.
+    const old = state.enhancedPrompt.trim(), from = state.rawPrompt.trim();
+    if (old && old !== text.trim() && !state.madeHere && !state.resultSaved && !state.history.some(h => h.enhanced === old)) saveHistoryRecord(from, old, scorePrompt(from).total, scorePrompt(old).total, "Edited");
+    state.enhancedPrompt = text; state.madeWith = made; state.madeHere = here;
     lastChangelog = changelog || [];
     const el = $("#enhancedPrompt");
     // Fast smooth reveal animation unless reduced motion
@@ -3677,7 +3806,7 @@ void main(){
     bloom.burst();
     if (scAfter.total >= 85 || scAfter.total - scBefore.total >= 25) burstConfetti(54);
     saveHistoryRecord(state.rawPrompt, text, scBefore.total, scAfter.total, stackLabel);
-    toast(`Compiled ${stackLabel} · Score ${scAfter.total}/100 (${scAfter.grade})`, "✦");
+    toast(`${sourceLabel === "Improved again" ? sourceLabel : `Compiled ${stackLabel}`} · Score ${scAfter.total}/100 (${scAfter.grade})`, "✦");
   }
 
   function saveHistoryRecord(raw, enh, before, after, stack) {
@@ -3769,7 +3898,7 @@ void main(){
       e.stopPropagation();
       state.engineId = b.dataset.useeng;
       state.templateId = techById(b.dataset.useeng).tpl;
-      renderSelects(); renderCombinePanel(); saveState(); switchTab("studio");
+      renderSelects(); renderCombinePanel(); saveState(); showCard("#selEngine");
       toast(`Primary engine set to ${techById(b.dataset.useeng).code}`, "⟁");
     });
   }
@@ -3810,11 +3939,11 @@ void main(){
     `);
     $("#mdlUsePrimary").onclick = () => {
       state.engineId = id; state.templateId = t.tpl;
-      renderSelects(); renderCombinePanel(); saveState(); closeModal(); switchTab("studio");
+      renderSelects(); renderCombinePanel(); saveState(); closeModal(); showCard("#selEngine");
     };
     $("#mdlTryStack").onclick = () => {
       state.engineId = id; state.templateId = t.tpl; state.combineMode = "AUTO"; state.autoCount = 2;
-      renderSelects(); renderCombinePanel(); saveState(); closeModal(); switchTab("studio");
+      renderSelects(); renderCombinePanel(); saveState(); closeModal(); showCard("#selEngine");
       toast(`Loaded synergy stack: ${syn.label}`, "✦");
     };
   }
@@ -3831,7 +3960,7 @@ void main(){
         <p class="dim" style="flex:1;">${esc(p.desc)}</p>
         <button class="btn btn-sm btn-ok" data-applypipe="${esc(p.id)}">Apply Pipeline →</button>
       </div>`).join("");
-    $$("[data-applypipe]").forEach(b => b.onclick = () => { applyPipeline(b.dataset.applypipe); switchTab("studio"); });
+    $$("[data-applypipe]").forEach(b => b.onclick = () => applyPipeline(b.dataset.applypipe));
     $$("[data-delpipe]").forEach(b => b.onclick = () => {
       state.customPipelines = state.customPipelines.filter(x => x.id !== b.dataset.delpipe);
       saveState(); updateCounters(); renderBlueprints(); renderStudioStrips();
@@ -3849,7 +3978,7 @@ void main(){
       </div>`).join("");
     $$("[data-usetpl]").forEach(b => b.onclick = () => {
       state.templateId = b.dataset.usetpl;
-      renderSelects(); saveState(); switchTab("studio");
+      renderSelects(); renderCombinePanel(); saveState(); showCard("#selEngine");
       toast(`Template switched to ${templateById(b.dataset.usetpl).title}`, "◫");
     });
     $$("[data-deltpl]").forEach(b => b.onclick = () => {
@@ -3905,9 +4034,9 @@ void main(){
     });
     $$("[data-hload]").forEach(b => b.onclick = () => {
       const h = state.history.find(x => x.id === b.dataset.hload); if (!h) return;
-      state.rawPrompt = h.raw; state.enhancedPrompt = h.enhanced; state.madeWith = madeOf(h.madeWith); state.resultSaved = true; state.engineId = h.engineId || "gepa"; state.templateId = h.tplId || "architectural_xml";
+      state.rawPrompt = h.raw; state.enhancedPrompt = h.enhanced; state.madeWith = madeOf(h.madeWith); state.madeHere = false; state.more = { facts:{}, rules:[] }; state.resultSaved = true; state.engineId = h.engineId || "gepa"; state.templateId = h.tplId || "architectural_xml";
       $("#rawPrompt").value = h.raw; $("#enhancedPrompt").value = h.enhanced;
-      renderSelects(); renderCombinePanel(); syncLiveMetrics(); saveState(); switchTab("studio");
+      renderSelects(); renderCombinePanel(); syncLiveMetrics(); saveState(); showCard("#enhancedPrompt");
       toast("Loaded version into Studio", "◷");
     });
     $$("[data-hdiff]").forEach(b => b.onclick = () => {
@@ -3956,7 +4085,7 @@ void main(){
     $$("[data-aload]").forEach(b => b.onclick = () => {
       const l = ACADEMY_LESSONS.find(x => x.id === b.dataset.aload); if (!l) return;
       state.engineId = l.tech; state.templateId = l.tpl; setLoop(l.agent, l);
-      renderSelects(); renderAgentControls(); renderCombinePanel(); saveState(); switchTab("studio");
+      renderSelects(); renderAgentControls(); renderCombinePanel(); saveState(); showCard("#selEngine");
       toast(`Loaded "${l.title}" setup`, "▲");
     });
     $$("[data-aquiz]").forEach(b => b.onclick = () => {
@@ -4012,7 +4141,7 @@ void main(){
       const s = state.skills.find(x => x.id === b.dataset.sinsert); if (!s) return;
       pushUndo();
       const next = ($("#rawPrompt").value.trim() + "\n\n" + skillToXml(s)).trim();
-      $("#rawPrompt").value = next; syncLiveMetrics(); saveState(); switchTab("studio");
+      $("#rawPrompt").value = next; syncLiveMetrics(); saveState(); showCard("#rawPrompt");
       toast(`Inserted skill: ${s.name}`, "◆");
     });
   }
@@ -4243,11 +4372,12 @@ void main(){
       { label:"▲ Academy (26 Lessons)", action:()=>switchTab("academy") },
       { label:"◆ Skill Bank", action:()=>switchTab("skills") },
       { label:"⚡ Compile & Improve Current Prompt", action:()=>$("#btnCompile").click() },
+      { label:"✦ Improve Again: build on the improved prompt", action:openImproveAgain },
       { label:"◐ Theme: Aurora Dark", action:()=>setTheme("aurora") },
       { label:"◐ Theme: Obsidian Cyber", action:()=>setTheme("cyber") },
       { label:"◐ Theme: Editorial Light", action:()=>setTheme("light") },
-      ...allPipelines().map(p => ({ label:`Pipeline: ${p.label} — ${p.steps}`, action:()=>{ applyPipeline(p.id); switchTab("studio"); } })),
-      ...allTechniques().map(t => ({ label:`Engine: ${t.code} — ${t.name}${t.custom ? " ★" : ""} (rated ${evOf(t)})`, action:()=>{ state.engineId=t.id; state.templateId=t.tpl; renderSelects(); renderCombinePanel(); saveState(); switchTab("studio"); } }))
+      ...allPipelines().map(p => ({ label:`Pipeline: ${p.label} — ${p.steps}`, action:()=>applyPipeline(p.id) })),
+      ...allTechniques().map(t => ({ label:`Engine: ${t.code} — ${t.name}${t.custom ? " ★" : ""} (rated ${evOf(t)})`, action:()=>{ state.engineId=t.id; state.templateId=t.tpl; renderSelects(); renderCombinePanel(); saveState(); showCard("#selEngine"); } }))
     ];
     openModal(`
       <div class="row-between" style="margin-bottom:8px;"><span class="label-sm" style="margin:0;">⌘ Command Palette</span><button class="btn btn-sm" data-close-modal>Esc</button></div>
@@ -4426,23 +4556,21 @@ void main(){
 
     // Studio inputs
     $("#rawPrompt").oninput = () => { syncLiveMetrics(); renderCombinePanel(); saveState(); };
-    $("#enhancedPrompt").oninput = () => { state.enhancedPrompt = $("#enhancedPrompt").value; state.resultSaved = false; syncLiveMetrics(); saveState(); };
+    $("#enhancedPrompt").oninput = () => { state.enhancedPrompt = $("#enhancedPrompt").value; state.resultSaved = state.madeHere = false; syncLiveMetrics(); saveState(); };
     $("#selEngine").onchange = (e) => { state.engineId = e.target.value; renderCombinePanel(); saveState(); };
     $$("[data-opt]").forEach(x => x.onchange = () => {
       setOptIn(x.dataset.opt, x.checked);
       renderSelects(); renderCombinePanel(); saveState();
-      if ($("#enhancedPrompt").value.trim()) toast("Improve your prompt again to use this change.", "✦");
     });
     $("#selTemplate").onchange = (e) => { state.templateId = e.target.value; renderCombinePanel(); saveState(); };
     $("#selTarget").onchange = (e) => {
-      state.targetModel = e.target.value; $("#targetNote").textContent = targetOf().note; saveState();
-      if (state.enhancedPrompt) toast("Improve your prompt again to use this change.", "✦");
+      state.targetModel = e.target.value; $("#targetNote").textContent = targetOf().note; settingsChanged(); saveState();
     };
-    $("#extraConstraint").oninput = (e) => { state.extraConstraint = e.target.value; saveState(); };
+    $("#extraConstraint").oninput = (e) => { state.extraConstraint = e.target.value; settingsChanged(); saveState(); };
     document.addEventListener("click", keepPlace);
     $("#agentMaxIter").oninput = (e) => { state.agentMaxIter = Number(e.target.value); $("#agentIterVal").textContent = state.agentMaxIter; renderAgentControls(); saveState(); };
     $("#agentStall").oninput = (e) => { state.agentStall = Number(e.target.value); renderAgentControls(); saveState(); };
-    for (const id of ["agentTools","agentStop","agentCheck","agentState"]) $("#" + id).oninput = (e) => { state[id] = e.target.value; loopSettingsChanged(); saveState(); };
+    for (const id of ["agentTools","agentStop","agentCheck","agentState"]) $("#" + id).oninput = (e) => { state[id] = e.target.value; settingsChanged(); saveState(); };
     $("#btnLoopScript").onclick = () => {
       if (!(state.enhancedPrompt || $("#rawPrompt").value).trim()) { toast("Write what the agent should do first.", "⚠"); $("#rawPrompt").focus(); return; }
       currentExportFmt = "loop_sh"; renderStudioStrips(); setOutView("export");
@@ -4514,12 +4642,12 @@ void main(){
           <div class="grid-2"><input type="text" id="fsIn" placeholder="Example input..." /><input type="text" id="fsOut" placeholder="Ideal output..." /></div>
           <button class="btn btn-ok" id="btnAddFs" style="margin-top:8px; width:100%;">+ Add Example</button>
         `);
-        $$("[data-fsdel]").forEach(b => b.onclick = () => { state.fewShot = state.fewShot.filter(x => x.id !== b.dataset.fsdel); saveState(); updateCounters(); renderFs(); });
+        $$("[data-fsdel]").forEach(b => b.onclick = () => { state.fewShot = state.fewShot.filter(x => x.id !== b.dataset.fsdel); settingsChanged(); saveState(); updateCounters(); renderFs(); });
         $("#btnAddFs").onclick = () => {
           const inp = $("#fsIn").value.trim(), out = $("#fsOut").value.trim();
-          if (!inp || !out) return;
+          if (!inp || !out) { needs("An example needs an input and its ideal output.", inp ? "#fsOut" : "#fsIn"); return; }
           state.fewShot.push({ id:uid("fs"), input:inp, output:out });
-          saveState(); updateCounters(); renderFs();
+          settingsChanged(); saveState(); updateCounters(); renderFs();
         };
       };
       renderFs();
@@ -4549,7 +4677,7 @@ void main(){
     $("#btnHeroImprove").onclick = () => {
       if (!$("#rawPrompt").value.trim()) { $("#heroPrompt").focus(); toast("Type a rough prompt first.", "✦"); return; }
       $("#btnCompile").click();
-      setTimeout(() => $("#enhancedPrompt").closest(".card").scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" }), reducedMotion() ? 0 : 1100);
+      setTimeout(() => { if ($("#view-studio").classList.contains("active")) showCard("#enhancedPrompt"); }, reducedMotion() ? 0 : 1100);
     };
 
     // Compile & Cancel
@@ -4572,12 +4700,13 @@ void main(){
       $("#btnToggleSplitDiff").setAttribute("aria-pressed", String(splitDiffOn));
       renderDiffView();
     };
+    $("#btnImproveAgain").onclick = openImproveAgain;
     $("#btnReversePrompt").onclick = openReversePromptModal;
     $("#btnCritique").onclick = openCritiqueModal;
     $("#btnAbTest").onclick = openAbTestModal;
     $("#btnCopyOutput").onclick = () => {
       const t = state.enhancedPrompt || $("#rawPrompt").value;
-      if (!t.trim()) return;
+      if (!t.trim()) { toast("There is nothing to copy yet. Write a prompt first.", "⚠"); return; }
       copyText(t).then(ok => copied(ok, state.enhancedPrompt ? "Copied the improved prompt." : "Copied your draft. It has not been improved yet."));
     };
     $("#btnCopyExport").onclick = () => {
@@ -4595,7 +4724,7 @@ void main(){
     $("#btnSaveHistory").onclick = () => {
       const r = $("#rawPrompt").value.trim(), e = state.enhancedPrompt.trim();
       if (!r || !e) { toast("Compile a prompt first.", "⚠"); return; }
-      saveHistoryRecord(r, e, scorePrompt(r).total, scorePrompt(e).total, resolveSynergy(state.engineId, r).label);
+      saveHistoryRecord(r, e, scorePrompt(r).total, scorePrompt(e).total, stackOf(enginesMade() || enginesNow()));
       toast("Saved snapshot to History", "◷");
     };
     $("#btnSavePipeline").onclick = () => openNewPipelineModal();
@@ -4630,7 +4759,7 @@ void main(){
       `);
       $("#btnSaveTpl").onclick = () => {
         const title = $("#ntTitle").value.trim();
-        if (!title) return;
+        if (!title) { needs("Give your blueprint a title first.", "#ntTitle"); return; }
         state.customTemplates.unshift({
           id: uid("tpl"), custom: true, kicker: "CUSTOM",
           title, desc: $("#ntDesc").value.trim() || "Custom Studio blueprint.",
@@ -4704,7 +4833,7 @@ void main(){
         </div>
       `);
       $("#btnSaveSkill").onclick = () => {
-        const name = $("#skName").value.trim(); if (!name) return;
+        const name = $("#skName").value.trim(); if (!name) { needs("Give your skill a name first.", "#skName"); return; }
         state.skills.unshift({ id:uid("sk"), name, trigger:$("#skTrig").value.trim()||"On demand", steps:$("#skSteps").value.trim()||"1. Plan\n2. Execute\n3. Verify", check:$("#skCheck").value.trim()||"Verify criteria.", guard:$("#skGuard").value.trim()||"Never guess." });
         saveState(); updateCounters(); renderSkills(); closeModal(); toast("Skill saved!", "◆");
       };
@@ -4738,12 +4867,12 @@ void main(){
     $("#btnLabClear").onclick = () => { labResult = null; $("#labChampCard").style.display = "none"; $("#labCandidatesCard").style.display = "none"; $("#labRunSummary").textContent = "Ready to simulate"; renderLab(); };
     $("#btnApplyChamp").onclick = () => {
       if (!labResult?.champion) return;
-      state.enhancedPrompt = labResult.champion.prompt; state.madeWith = null; state.resultSaved = false;
+      state.enhancedPrompt = labResult.champion.prompt; state.madeWith = null; state.resultSaved = state.madeHere = false;
       $("#enhancedPrompt").value = labResult.champion.prompt;
-      syncLiveMetrics(); saveState(); switchTab("studio"); toast("Applied champion to Studio!", "♛");
+      syncLiveMetrics(); saveState(); showCard("#enhancedPrompt"); toast("Applied champion to Studio!", "♛");
     };
     $("#btnAddCase").onclick = () => {
-      const inp = $("#newCaseInput").value.trim(); if (!inp) return;
+      const inp = $("#newCaseInput").value.trim(); if (!inp) { needs("Write a test input first.", "#newCaseInput"); return; }
       state.labCases.push({ id:uid("c"), input:inp, expected:$("#newCaseExpected").value.trim()||"Meets quality rubric.", isHoldout:$("#newCaseHoldout").checked });
       $("#newCaseInput").value = ""; $("#newCaseExpected").value = "";
       saveState(); renderLab();
@@ -4804,7 +4933,7 @@ void main(){
       </div>
     `);
     $("#btnSaveNP").onclick = () => {
-      const label = $("#npLabel").value.trim(); if (!label) return;
+      const label = $("#npLabel").value.trim(); if (!label) { needs("Give your pipeline a name first.", "#npLabel"); return; }
       state.customPipelines.unshift({
         id: uid("cp"), custom: true, label,
         steps: `${techById(state.engineId).code} → ${state.agentMode} → ${state.saverLevel}`,
@@ -4846,6 +4975,48 @@ void main(){
       state.customEngines = [spec, ...(state.customEngines || [])].slice(0, 30);
       state.engineId = id;
       saveState(); renderSelects(); renderEngines(); closeModal(); toast(`Created ${spec.code}!`, "✦");
+    };
+  }
+
+  function openImproveAgain() {
+    const text = state.enhancedPrompt.trim(), here = state.madeHere;
+    if (!text) { toast("Improve a prompt first. This builds on the result.", "⚠"); return; }
+    // Our own result is built again, so earlier answers can be changed. Any other text is only added to.
+    const facts = here ? state.more.facts : {}, asks = Array.from(new Set([...Object.keys(facts), ...blanksIn(text)]));
+    const before = here ? state.more.rules : QUICK_FIXES.map(q => q[2]).filter(x => text.includes(`- ${x}`)), on = new Set(before);
+    const chips = [...QUICK_FIXES.map(q => [q[2], q[1]]), ...before.filter(x => !QUICK_FIXES.some(q => q[2] === x)).map(x => [x, x.length > 40 ? x.slice(0, 40) + "…" : x])];
+    openModal(`
+      <div class="row-between" style="margin-bottom:10px;"><strong>✦ Improve Again</strong><button class="btn btn-sm" data-close-modal>✕</button></div>
+      <p class="dim" style="margin-bottom:10px;">${asks.length ? "Only you know these facts, and they help the most. Skip any you like." : "No blanks are left. Say what should be better."}</p>
+      <div class="stack" style="gap:10px;">
+        ${asks.map((q, i) => `<div><label class="label-sm" for="iaFact${i}">${esc(q[0].toUpperCase() + q.slice(1))}</label><input type="text" id="iaFact${i}" maxlength="300" value="${esc(facts[q] || "")}" /></div>`).join("")}
+        <div><div class="label-sm">What should be better?</div><div class="chip-row" id="iaFixes">${chips.map(([rule, name], i) => `<button class="chip ${on.has(rule) ? "active" : ""}" data-iafix="${i}" aria-pressed="${on.has(rule)}">${esc(name)}</button>`).join("")}</div></div>
+        <div><label class="label-sm" for="iaOwn">In your own words</label><input type="text" id="iaOwn" maxlength="300" placeholder="For example: mention that I already asked twice" /></div>
+        <button class="btn btn-primary" id="btnApplyAgain">✦ Improve Again</button>
+      </div>
+    `);
+    $$("#iaFixes [data-iafix]").forEach(b => b.onclick = () => {
+      const rule = chips[Number(b.dataset.iafix)][0], opposite = { [QUICK_FIXES[0][2]]: QUICK_FIXES[1][2], [QUICK_FIXES[1][2]]: QUICK_FIXES[0][2] }[rule];
+      if (on.has(rule)) on.delete(rule); else { on.add(rule); on.delete(opposite); }
+      $$("#iaFixes [data-iafix]").forEach(x => { const yes = on.has(chips[Number(x.dataset.iafix)][0]); x.classList.toggle("active", yes); x.setAttribute("aria-pressed", String(yes)); });
+    });
+    $$("#modalBox input").forEach(x => x.onkeydown = (e) => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); $("#btnApplyAgain").click(); } });
+    $("#btnApplyAgain").onclick = () => {
+      const own = oneLine($("#iaOwn").value), more = { facts: Object.fromEntries(asks.map((q, i) => [q, $(`#iaFact${i}`).value.trim()]).filter(([, v]) => v)), rules: [...on, ...(own ? [own] : [])] };
+      let next;
+      if (here) {
+        const was = state.more;
+        state.more = more; next = compilePromptLocal(state.rawPrompt);
+        if (next.prompt === text) state.more = was;
+      } else {
+        const kept = before.filter(x => !on.has(x)).reduce((t, x) => t.split(`\n- ${x}`).join(""), text);
+        next = { prompt: withMore(kept, more), changelog: moreNotes(more) };
+      }
+      if (next.prompt === text) { needs("Answer a question, or say what should be better.", asks.length ? "#iaFact0" : "#iaOwn"); return; }
+      closeModal();
+      applyCompiledResult(next.prompt, next.changelog, stackOf(enginesMade() || enginesNow()), "Improved again", here ? madeWith() : state.madeWith, here);
+      saveState();
+      showResult();
     };
   }
 
@@ -4953,6 +5124,7 @@ void main(){
   resizeConfetti();
   bloom.sync();
   wireEvents();
+  if (remade()) state.madeHere = false;
   renderAll();
   // A link can carry a rough prompt after #p=. Browsers never send that part to a server.
   function openShared() {

@@ -12,7 +12,7 @@ const between = (from, to) => {
 };
 const state = {
   engineId: 'meta_prompt', templateId: 'clear_prompt', targetModel: 'General LLM', combineMode: 'OFF', autoCount: 2, manualIds: [], agentMode: 'OFF', agentMaxIter: 3,
-  agentTools: '', agentStop: '', activeLayers: [], saverLevel: 'OFF', extraConstraint: '', fewShot: [], customTemplates: [], customPipelines: [], customEngines: [],
+  agentTools: '', agentStop: '', activeLayers: [], saverLevel: 'OFF', extraConstraint: '', fewShot: [], more: { facts: {}, rules: [] }, customTemplates: [], customPipelines: [], customEngines: [],
   wrapperTags: ['ROLE', 'CONTEXT', 'TASK', 'CONSTRAINTS', 'REASONING', 'EDGE_CASES', 'VERIFICATION', 'OUTPUT_FORMAT']
 };
 const lib = vm.runInNewContext(`
