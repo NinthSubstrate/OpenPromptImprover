@@ -20,7 +20,7 @@ It improves prompts with no connection. History, settings and backups stay in th
 ## What it does
 
 - **Clear Prompt**, the default, works out what kind of task you have: an email, a summary, writing, code, a comparison, a plan, a lesson, data or a review. It keeps your words and adds a role, rules, an output format and a final check. Facts only you know are marked `[add]`.
-- **Improve Again** builds on the result. It asks for the facts still marked `[add]` and for what should be better, such as shorter or simpler, then adds both to the prompt.
+- **Improve Again** builds on the result. It asks for the facts still marked `[add]` and for what should be better, such as shorter or simpler, then adds both to the prompt. Long answers, such as code, are kept whole.
 - **74 engines** add a named prompting method to your prompt, such as Chain-of-Verification, CO-STAR or Tree-of-Thoughts.
 - **Two methods of our own.** *METACEPTION* tells the AI that its prompt was improved automatically, and asks it to interpret, improve and check the prompt before answering. *Say No First* has the AI refuse and ask questions until it knows enough. Both are labeled weak and experimental for now. METACEPTION did not help in [our pilot study](research/metaception), on a small 1.7B model, and has not been tested on a strong one. Each has a switch under the prompt box, and both are off every time you open the app.
 - **26 short lessons** explain when to use them.

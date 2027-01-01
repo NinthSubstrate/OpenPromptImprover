@@ -385,6 +385,7 @@
     min-height: 290px; resize: vertical; font-family: var(--font-mono);
     font-size: 12.2px; line-height: 1.62; padding: 14px; border-radius: 15px;
   }
+  textarea.grow { display: block; min-height: 40px; max-height: 220px; resize: vertical; line-height: 1.45; }
   .label-sm {
     display: block; font-size: 10.5px; font-weight: 800; letter-spacing: 0.05em;
     text-transform: uppercase; color: var(--text-muted); margin-bottom: 5px;
@@ -1718,6 +1719,7 @@
     enhancedPrompt: "",
     madeWith: null, // The engines, loop and rules the result was made with. Null when nobody knows.
     more: { facts:{}, rules:[] }, // What Improve Again added to this draft's result: answers to its blanks, and extra rules.
+    lastMore: { facts:{}, rules:[] }, // The same for the draft before this one. Offered again, never added without asking.
     madeHere: false, // True while the result is exactly what this app built, so a changed setting can rebuild it.
     resultSaved: false, // False once the result differs from what History got, as after a hand edit.
     engineId: "meta_prompt",
@@ -1785,7 +1787,7 @@
     out.saverLevel = saverOf(out.saverLevel);
     out.combineMode = combineOf(out.combineMode);
     out.autoCount = clamp(Math.round(Number(out.autoCount)) || base.autoCount, 1, 3);
-    out.madeWith = madeOf(out.madeWith); out.madeHere = out.madeHere === true; out.more = moreOf(out.more);
+    out.madeWith = madeOf(out.madeWith); out.madeHere = out.madeHere === true; out.more = moreOf(out.more); out.lastMore = moreOf(out.lastMore);
     // Guards used to work with the loop off. They are part of the loop now, so one that was on switches on the mildest loop.
     if (out.agentMode === "OFF" && out.activeLayers.some(isGuard)) out.agentMode = "SINGLE_AGENT";
     for (const k of ["agentTools","agentStop","agentCheck","agentState"]) out[k] = typeof out[k] === "string" ? out[k] : "";
@@ -2704,7 +2706,7 @@ void main(){
   const madeWith = () => {
     const loop = agentLoop(), ctx = contextRules(), mode = state.agentMode;
     return {
-      engines: enginesNow(), sum: sumOf(compilePromptLocal(state.rawPrompt).prompt),
+      engines: enginesNow(), sum: sumOf(compileDraft(state.rawPrompt).prompt), // Settings only, so answers given in Improve Again do not count as a changed setting.
       text: [loop?.body || "", ctx?.body || "", !!ctx?.first],
       loop: loop && { mode, maxIterations:state.agentMaxIter, stopCondition:oneLine(state.agentStop) || AGENT_MODES.find(m => m.id === mode).stop, checkCommand:oneLine(state.agentCheck), progressFile:oneLine(state.agentState), sameFailureLimit:state.activeLayers.includes("STALL_BREAKER") ? state.agentStall : 0, allowedTools:oneLine(state.agentTools), guards:state.activeLayers.filter(isGuard) },
       rules: state.activeLayers.filter(x => !isGuard(x))
@@ -2715,10 +2717,10 @@ void main(){
   function staleText() {
     if (!state.enhancedPrompt) return "";
     const made = enginesMade(), now = enginesNow(), extra = (made || []).slice(1).filter(id => !now.includes(id));
-    if (extra.length && state.combineMode === "OFF") return `This result still has engines that Single mode leaves out: ${extra.map(id => techById(id).name).join(", ")}. Improve again to remove them.`;
-    if (setupChanged()) return `You changed the agent loop or the context rules after this result was made. Improve again to use them here.${state.agentMode === "OFF" ? "" : " The loop script already does."}`;
+    if (extra.length && state.combineMode === "OFF") return `This result still has engines that Single mode leaves out: ${extra.map(id => techById(id).name).join(", ")}. Press “Compile & Improve Prompt” to remove them.`;
+    if (setupChanged()) return `You changed the agent loop or the context rules after this result was made. Press “Compile & Improve Prompt” to use them here.${state.agentMode === "OFF" ? "" : " The loop script already does."}`;
     const sum = state.madeWith?.sum;
-    return sum && sum !== madeWith().sum ? "Your settings have changed since this result was made. Improve again to use them here." : "";
+    return sum && sum !== madeWith().sum ? "Your settings have changed since this result was made. Press “Compile & Improve Prompt” to use them here." : "";
   }
   // The result on screen, built again with the settings of now. Null when that changes nothing, or when it is not ours to replace: edited, loaded, or written by a live AI.
   function remade() {
@@ -2798,13 +2800,25 @@ void main(){
     ["check", "Stricter check", "Before you finish, compare every name, number and claim with what you were given. Mark anything you could not confirm."]
   ];
   const blanksIn = (text) => Array.from(new Set([...text.matchAll(/^- ([^\n]{1,200}): \[add\]$/gm), ...text.matchAll(/\[add ([^\]\n]{1,300})\]/g)].map(m => m[1]))).slice(0, 12);
+  const flat = (v) => String(v).replace(/\s+/g, " ").trim();
+  // An answer can be one line, or a page of code or notes. Those keep their lines, inside a fence they cannot close.
+  function asAnswer(v) {
+    const t = v.trim();
+    if (!t.includes("\n")) return ` ${flat(t)}`;
+    const fence = "`".repeat(Math.max(3, ...(t.match(/`+/g) || []).map(x => x.length + 1)));
+    return `\n${fence}\n${t}\n${fence}`;
+  }
   function withMore(text, more) {
-    let out = text;
+    const ruled = withRules(text, more.rules); // Rules go first: an answer may hold headings that look like ours.
+    let out = ruled;
     for (const [ask, answer] of Object.entries(more.facts)) {
-      if (answer.trim()) out = out.split(`- ${ask}: [add]`).join(`- ${ask}: ${oneLine(answer)}`).split(`[add ${ask}]`).join(answer.trim());
+      if (answer.trim()) out = out.split(`- ${ask}: [add]`).join(`- ${ask}:${asAnswer(answer)}`).split(`[add ${ask}]`).join(answer.trim());
     }
-    if (out !== text && !/: \[add\]$/m.test(out)) out = out.replace(/\n{1,2}(?:If an \[add\] above is still blank, ask me about it before you start\.|Skip any line above that still says \[add\]\. Do not fill it in or mention it\.)/, "");
-    const lines = more.rules.filter(x => !out.includes(`- ${x}`)).map(x => `- ${x}`).join("\n");
+    if (out !== ruled && !/: \[add\]$/m.test(out)) out = out.replace(/\n{1,2}(?:If an \[add\] above is still blank, ask me about it before you start\.|Skip any line above that still says \[add\]\. Do not fill it in or mention it\.)/, "");
+    return out;
+  }
+  function withRules(out, rules) {
+    const lines = rules.filter(x => !out.includes(`- ${x}`)).map(x => `- ${x}`).join("\n");
     if (!lines) return out;
     // The draft is part of the prompt, and may have rules of its own. Those are not ours to add to.
     const draft = state.rawPrompt.trim(), from = draft ? out.indexOf(draft) : -1;
@@ -2992,17 +3006,22 @@ void main(){
     for (const x of theirs) if (x && typeof x === "object") { const id = String(x.id || uid("r")); rows.set(id, { ...rows.get(id), ...x, id }); }
     return [...rows.values()];
   }
+  // The newest 100, and every favorite however old.
+  function keepHistory(list) {
+    let n = 0;
+    return list.filter(h => h.fav || ++n <= 100);
+  }
   function mergeHistory(mine, theirs) {
     const known = new Map(mine.map(h => [h.id, h]));
     const added = theirs.filter(h => h && (known.has(h.id) || !mine.some(m => m.raw === h.raw && m.enhanced === h.enhanced)));
-    return mergeRows(mine, added.map(h => ({ ...h, ts: num(h.ts) || known.get(h.id)?.ts || Date.now() }))).sort((a, b) => b.ts - a.ts).slice(0, 100);
+    return keepHistory(mergeRows(mine, added.map(h => ({ ...h, ts: num(h.ts) || known.get(h.id)?.ts || Date.now() }))).sort((a, b) => b.ts - a.ts));
   }
   function buildUnifiedBackup() {
     return {
       app: "Prompter Improver",
       version: 2,
       count: state.history.length,
-      prompts: state.history.slice(0, 100).map(h => ({
+      prompts: state.history.map(h => ({
         id: h.id || uid("p"),
         savedAt: num(h.ts),
         originalPrompt: h.raw || h.originalPrompt || "",
@@ -3630,13 +3649,14 @@ void main(){
   // A result belongs to the draft it was made from. Once the draft changes, copying or sending it would use the wrong prompt.
   function dropResult() {
     if (revealTimer) { clearInterval(revealTimer); revealTimer = null; }
-    state.more = { facts:{}, rules:[] };
-    if (!state.enhancedPrompt) return;
+    const given = state.more, any = Object.keys(given.facts).length + given.rules.length > 0;
+    if (!state.enhancedPrompt) { if (any) { state.lastMore = given; state.more = { facts:{}, rules:[] }; } return; }
     const old = state.enhancedPrompt.trim(), from = state.rawPrompt.trim();
     if (from && old && !state.resultSaved && !state.history.some(h => h.enhanced === old)) saveHistoryRecord(from, old, scorePrompt(from).total, scorePrompt(old).total, state.madeHere ? stackOf(enginesMade() || enginesNow()) : "Edited");
+    if (any) { state.lastMore = given; state.more = { facts:{}, rules:[] }; }
     state.enhancedPrompt = ""; state.madeWith = null; state.madeHere = false; $("#enhancedPrompt").value = "";
     $("#changelogCard").style.display = "none";
-    $("#compileStatus").textContent = `Your draft changed, so its old result was cleared.${state.history.some(h => h.enhanced === old) ? " You can find it in History." : ""}`;
+    $("#compileStatus").textContent = `Your draft changed, so its old result was cleared.${state.history.some(h => h.enhanced === old) ? " You can find it in History." : ""}${any ? " Improve Again still has your answers." : ""}`;
     setOutView(currentOutView);
   }
 
@@ -3727,9 +3747,9 @@ void main(){
     $$("#pipelineStrip [data-pipe]").forEach(b => { b.classList.toggle("active", on.includes(b.dataset.pipe)); b.setAttribute("aria-pressed", String(on.includes(b.dataset.pipe))); });
     const p = allPipelines().find(pipelineOn);
     $("#activePipelineNote").textContent = p ? `Active: ${p.label} (${p.steps})` : "Tap one to improve your prompt with that recipe";
-    const gaps = blanksIn(state.enhancedPrompt).length;
+    const blanks = blanksIn(state.enhancedPrompt), gaps = blanks.length, ready = blanks.filter(q => state.lastMore.facts[q]).length;
     $("#btnImproveAgain").style.display = state.enhancedPrompt.trim() ? "" : "none";
-    $("#btnImproveAgain").textContent = `✦ Improve Again${gaps ? ` · ${gaps} blank${gaps > 1 ? "s" : ""} to fill` : ""}`;
+    $("#btnImproveAgain").textContent = `✦ Improve Again${ready ? ` · use your ${ready > 1 ? `${ready} answers` : "answer"} again` : gaps ? ` · ${gaps} blank${gaps > 1 ? "s" : ""} to fill` : ""}`;
     if (currentOutView === "export") renderExportPane();
   }
   const onScreen = (el) => { const r = el.getBoundingClientRect(); return r.height > 0 && r.top < window.innerHeight * 0.75 && r.bottom > 120; };
@@ -3811,16 +3831,19 @@ void main(){
 
   function saveHistoryRecord(raw, enh, before, after, stack) {
     if (!raw.trim() || !enh.trim()) return;
-    const prev = state.history.find(h => h.raw === raw.trim());
+    // The same result again moves to the top. A copy would only push something else out.
+    const same = state.history.find(h => h.raw === raw.trim() && h.enhanced === enh.trim());
+    state.history = state.history.filter(h => h !== same);
+    const family = state.history.filter(h => h.raw === raw.trim()), prev = family[0];
     const rec = {
-      id: uid("h"), ts: Date.now(), raw: raw.trim(), enhanced: enh.trim(),
+      id: same?.id || uid("h"), ts: Date.now(), raw: raw.trim(), enhanced: enh.trim(),
       engineId: state.engineId, stack: stack || techById(state.engineId).code,
-      tplId: state.templateId, target: state.targetModel, madeWith: state.madeWith,
-      before, after, fav: false, tag: state.agentMode !== "OFF" ? "Agent" : "Prompt",
-      notes: "", version: prev ? (prev.version || 1) + 1 : 1, parentId: prev ? prev.id : null
+      tplId: state.templateId, target: state.targetModel, madeWith: state.madeWith, more: state.more,
+      before, after, fav: same?.fav || false, tag: same?.tag || (state.agentMode !== "OFF" ? "Agent" : "Prompt"),
+      notes: same?.notes || "", version: same?.version || Math.max(0, ...family.map(h => h.version || 1)) + 1, parentId: same ? same.parentId : prev?.id || null
     };
     state.history.unshift(rec);
-    state.history = state.history.slice(0, 100);
+    state.history = keepHistory(state.history);
     if (rec.enhanced === state.enhancedPrompt.trim()) state.resultSaved = true;
     updateCounters(); saveState();
   }
@@ -4034,7 +4057,7 @@ void main(){
     });
     $$("[data-hload]").forEach(b => b.onclick = () => {
       const h = state.history.find(x => x.id === b.dataset.hload); if (!h) return;
-      state.rawPrompt = h.raw; state.enhancedPrompt = h.enhanced; state.madeWith = madeOf(h.madeWith); state.madeHere = false; state.more = { facts:{}, rules:[] }; state.resultSaved = true; state.engineId = h.engineId || "gepa"; state.templateId = h.tplId || "architectural_xml";
+      state.rawPrompt = h.raw; state.enhancedPrompt = h.enhanced; state.madeWith = madeOf(h.madeWith); state.madeHere = false; state.more = moreOf(h.more); state.lastMore = { facts:{}, rules:[] }; state.resultSaved = true; state.engineId = h.engineId || "gepa"; state.templateId = h.tplId || "architectural_xml";
       $("#rawPrompt").value = h.raw; $("#enhancedPrompt").value = h.enhanced;
       renderSelects(); renderCombinePanel(); syncLiveMetrics(); saveState(); showCard("#enhancedPrompt");
       toast("Loaded version into Studio", "◷");
@@ -4534,7 +4557,7 @@ void main(){
     // Keyboard shortcuts
     document.addEventListener("keydown", (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openCmdPalette(); }
-      if ((e.metaKey || e.ctrlKey) && e.key === "Enter") { e.preventDefault(); $("#btnCompile").click(); }
+      if ((e.metaKey || e.ctrlKey) && e.key === "Enter" && !$("#modalBackdrop").classList.contains("open")) { e.preventDefault(); $("#btnCompile").click(); }
       if (e.key === "Escape") closeModal();
     });
     window.addEventListener("resize", () => { moveNavSlider(); resizeConfetti(); });
@@ -4982,37 +5005,55 @@ void main(){
     const text = state.enhancedPrompt.trim(), here = state.madeHere;
     if (!text) { toast("Improve a prompt first. This builds on the result.", "⚠"); return; }
     // Our own result is built again, so earlier answers can be changed. Any other text is only added to.
-    const facts = here ? state.more.facts : {}, asks = Array.from(new Set([...Object.keys(facts), ...blanksIn(text)]));
-    const before = here ? state.more.rules : QUICK_FIXES.map(q => q[2]).filter(x => text.includes(`- ${x}`)), on = new Set(before);
-    const chips = [...QUICK_FIXES.map(q => [q[2], q[1]]), ...before.filter(x => !QUICK_FIXES.some(q => q[2] === x)).map(x => [x, x.length > 40 ? x.slice(0, 40) + "…" : x])];
+    const facts = here ? state.more.facts : {}, last = state.lastMore, asks = Array.from(new Set([...Object.keys(facts), ...blanksIn(text)]));
+    const before = here ? state.more.rules : Array.from(new Set([...QUICK_FIXES.map(q => q[2]), ...state.more.rules])).filter(x => text.includes(`- ${x}`));
+    const on = new Set([...before, ...last.rules]), reused = last.rules.length > 0 || asks.some(q => !facts[q] && last.facts[q]);
+    const chips = [...QUICK_FIXES.map(q => [q[2], q[1]]), ...[...on].filter(x => !QUICK_FIXES.some(q => q[2] === x)).map(x => [x, x.length > 40 ? x.slice(0, 40) + "…" : x])];
     openModal(`
       <div class="row-between" style="margin-bottom:10px;"><strong>✦ Improve Again</strong><button class="btn btn-sm" data-close-modal>✕</button></div>
-      <p class="dim" style="margin-bottom:10px;">${asks.length ? "Only you know these facts, and they help the most. Skip any you like." : "No blanks are left. Say what should be better."}</p>
+      <p class="dim" style="margin-bottom:10px;">${asks.length ? "Only you know these facts, and they help the most. Skip any you like." : "No blanks are left. Say what should be better."}${reused ? " <strong>Filled in from your last draft, so check that it still fits.</strong>" : ""}</p>
       <div class="stack" style="gap:10px;">
-        ${asks.map((q, i) => `<div><label class="label-sm" for="iaFact${i}">${esc(q[0].toUpperCase() + q.slice(1))}</label><input type="text" id="iaFact${i}" maxlength="300" value="${esc(facts[q] || "")}" /></div>`).join("")}
+        ${asks.map((q, i) => `<div><label class="label-sm" for="iaFact${i}">${esc(q[0].toUpperCase() + q.slice(1))}</label><textarea class="grow" id="iaFact${i}" rows="1">${esc(facts[q] || last.facts[q] || "")}</textarea></div>`).join("")}
         <div><div class="label-sm">What should be better?</div><div class="chip-row" id="iaFixes">${chips.map(([rule, name], i) => `<button class="chip ${on.has(rule) ? "active" : ""}" data-iafix="${i}" aria-pressed="${on.has(rule)}">${esc(name)}</button>`).join("")}</div></div>
-        <div><label class="label-sm" for="iaOwn">In your own words</label><input type="text" id="iaOwn" maxlength="300" placeholder="For example: mention that I already asked twice" /></div>
-        <button class="btn btn-primary" id="btnApplyAgain">✦ Improve Again</button>
+        <div><label class="label-sm" for="iaOwn">In your own words, one wish per line</label><textarea class="grow" id="iaOwn" rows="1" placeholder="For example: mention that I already asked twice"></textarea></div>
+        <div id="iaRisk" role="status"></div>
+        <button class="btn btn-primary" id="btnApplyAgain">✦ Improve Again <span class="kbd" style="color:inherit; border-color:rgba(255,255,255,0.35);">Ctrl ↵</span></button>
       </div>
     `);
+    const boxes = $$("#modalBox textarea");
+    // The same scan as the draft gets. These words end up in the prompt too.
+    const look = () => {
+      boxes.forEach(x => { x.style.height = "auto"; x.style.height = `${Math.min(x.scrollHeight + 2, 220)}px`; });
+      const found = Array.from(new Map(boxes.flatMap(x => scanSecurity(x.value)).map(x => [x.type, x])).values());
+      if ($("#iaRisk").dataset.found === String(found.map(x => x.type))) return;
+      $("#iaRisk").dataset.found = String(found.map(x => x.type));
+      $("#iaRisk").innerHTML = found.length ? `<div class="row">${found.map(x => `<span class="badge b-err">${esc(x.sev)}: ${esc(x.type)}</span>`).join("")}<button class="btn btn-sm" id="iaRedact">🛡 Redact / Guard</button></div>` : "";
+      if (found.length) $("#iaRedact").onclick = () => { boxes.forEach(x => { if (scanSecurity(x.value).length) x.value = applySecurityFix(x.value); }); look(); boxes[0].focus(); };
+    };
+    look();
     $$("#iaFixes [data-iafix]").forEach(b => b.onclick = () => {
       const rule = chips[Number(b.dataset.iafix)][0], opposite = { [QUICK_FIXES[0][2]]: QUICK_FIXES[1][2], [QUICK_FIXES[1][2]]: QUICK_FIXES[0][2] }[rule];
       if (on.has(rule)) on.delete(rule); else { on.add(rule); on.delete(opposite); }
       $$("#iaFixes [data-iafix]").forEach(x => { const yes = on.has(chips[Number(x.dataset.iafix)][0]); x.classList.toggle("active", yes); x.setAttribute("aria-pressed", String(yes)); });
     });
-    $$("#modalBox input").forEach(x => x.onkeydown = (e) => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); $("#btnApplyAgain").click(); } });
+    boxes.forEach(x => {
+      x.oninput = look;
+      x.onkeydown = (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && !e.isComposing) { e.preventDefault(); e.stopPropagation(); $("#btnApplyAgain").click(); } };
+    });
     $("#btnApplyAgain").onclick = () => {
-      const own = oneLine($("#iaOwn").value), more = { facts: Object.fromEntries(asks.map((q, i) => [q, $(`#iaFact${i}`).value.trim()]).filter(([, v]) => v)), rules: [...on, ...(own ? [own] : [])] };
+      const own = $("#iaOwn").value.split("\n").map(flat).filter(Boolean);
+      const more = { facts: Object.fromEntries(asks.map((q, i) => [q, $(`#iaFact${i}`).value.trim()]).filter(([, v]) => v)), rules: Array.from(new Set([...on, ...own])) };
+      const was = state.more;
       let next;
       if (here) {
-        const was = state.more;
         state.more = more; next = compilePromptLocal(state.rawPrompt);
-        if (next.prompt === text) state.more = was;
       } else {
         const kept = before.filter(x => !on.has(x)).reduce((t, x) => t.split(`\n- ${x}`).join(""), text);
         next = { prompt: withMore(kept, more), changelog: moreNotes(more) };
+        state.more = { facts: { ...was.facts, ...more.facts }, rules: more.rules };
       }
-      if (next.prompt === text) { needs("Answer a question, or say what should be better.", asks.length ? "#iaFact0" : "#iaOwn"); return; }
+      if (next.prompt === text) { state.more = was; needs("Answer a question, or say what should be better.", asks.length ? "#iaFact0" : "#iaOwn"); return; }
+      state.lastMore = { facts:{}, rules:[] };
       closeModal();
       applyCompiledResult(next.prompt, next.changelog, stackOf(enginesMade() || enginesNow()), "Improved again", here ? madeWith() : state.madeWith, here);
       saveState();
