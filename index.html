@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<!-- Protects every copy of this file, also one opened from a folder. The website adds a stricter one that allows only this exact script. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; script-src-elem 'unsafe-inline'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://api.openai.com https://api.anthropic.com https://openrouter.ai; form-action 'none'; base-uri 'none'" />
 <title>Prompter Improver · Frontier Studio</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%238B5CF6'/%3E%3Cstop offset='50%25' stop-color='%2322D3EE'/%3E%3Cstop offset='100%25' stop-color='%2334D399'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%230B1020'/%3E%3Cpath d='M32 10 L46 24 L37 24 A12 12 0 1 1 20 35' fill='none' stroke='url(%23g)' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M32 23 L35 30 L42 33 L35 36 L32 43 L29 36 L22 33 L29 30 Z' fill='%23FFFFFF'/%3E%3C/svg%3E" />
 <meta name="description" content="Self-contained Prompt, Agent, Loop & Context Engineering Studio with 74 engines, OptimaLab Pareto simulator, 26-lesson Academy, Skill Bank, and live BYO API runner." />
@@ -859,8 +861,8 @@
                   </div>
                   <div>
                     <label class="label-sm" for="agentStop">Stop when</label>
-                    <input type="text" id="agentStop" maxlength="300" aria-describedby="agentStopNote" />
-                    <div class="muted" id="agentStopNote" style="margin-top:5px;">Leave blank to use the text shown.</div>
+                    <input type="text" id="agentStop" maxlength="300" placeholder="Every test passes" aria-describedby="agentStopNote" />
+                    <div class="muted" id="agentStopNote" style="margin-top:5px;"></div>
                   </div>
                   <div>
                     <label class="label-sm" for="agentTools">Allowed tools</label>
@@ -868,7 +870,7 @@
                   </div>
                   <div>
                     <label class="label-sm" for="agentState">Progress file</label>
-                    <input type="text" id="agentState" maxlength="300" placeholder="PROGRESS.md" />
+                    <input type="text" id="agentState" maxlength="300" placeholder="loop-progress.md" />
                   </div>
                   <div>
                     <label class="label-sm" for="agentMaxIter">Pass limit (<span id="agentIterVal">3</span>)</label>
@@ -991,6 +993,7 @@
               </div>
             </div>
 
+            <div id="staleNote" class="muted" role="status" style="margin-bottom:6px;"></div>
             <div id="paneOutFormatted">
               <textarea id="enhancedPrompt" aria-label="Improved prompt" class="output-area" placeholder="Hit 'Compile & Improve Prompt' (or Ctrl+Enter) to generate a structured, synergy-enhanced prompt with full agent/loop & context scaffolding..."></textarea>
             </div>
@@ -1313,6 +1316,13 @@
   };
   // Fitted to a real tokenizer (o200k_base) on prose, code, JSON and seven languages. Most counts land within a third of it.
   const TOKEN_PARTS = /\p{Script=Han}|\p{Script=Hiragana}|\p{Script=Katakana}|\p{Script=Hangul}|[A-Z]?[a-z\u00df-\u024f]+|[A-Z\u00c0-\u00de]+|[\p{L}\p{M}]+|\p{N}+|\n+|[^\s\p{L}\p{M}\p{N}]+/gu;
+  // Drawing a row of buttons again replaces them. If that took the keyboard focus away, it goes back to the button that was used.
+  function keepPlace(e, page = document) {
+    const used = e.target.closest?.("button");
+    if (!used || used.isConnected || page.activeElement !== page.body) return;
+    const name = [...used.attributes].map(a => a.name).find(n => n.startsWith("data-"));
+    if (name) [...page.querySelectorAll(`[${name}]`)].find(b => b.getAttribute(name) === used.getAttribute(name))?.focus({ preventScroll:true });
+  }
   const reducedMotion = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* ==================== FULL 74-ENGINE CATALOG ==================== */
@@ -1704,6 +1714,7 @@
     byoModels: { ...DEFAULT_MODELS },
     rawPrompt: "",
     enhancedPrompt: "",
+    madeWith: null, // The loop and rules the result was made with. Null when nobody knows.
     resultSaved: false, // False once the result differs from what History got, as after a hand edit.
     engineId: "meta_prompt",
     metaEnding: false,
@@ -1741,6 +1752,9 @@
     labAgentScoring: true
   });
 
+  const saverOf = (v) => ["OFF","BALANCED","AGGRESSIVE","ULTRA"].includes(v) ? v : "OFF";
+  // How a result was made: its loop and rule text, and what an export says about them. Anything else in its place is dropped.
+  const madeOf = (m) => m && Array.isArray(m.text) && typeof m.text[0] === "string" && typeof m.text[1] === "string" && (m.loop === null || (m.loop && typeof m.loop === "object" && typeof m.loop.mode === "string" && Array.isArray(m.loop.guards))) && Array.isArray(m.rules) && m.rules.every(x => typeof x === "string") ? m : null;
   function sanitizeLoadedState(saved) {
     const base = defaultState();
     if (!saved || typeof saved !== "object") return base;
@@ -1759,6 +1773,8 @@
     }
     out.activeLayers = out.activeLayers.filter(id => CONTEXT_LAYERS.some(l => l.id === id));
     if (!AGENT_MODES.some(m => m.id === out.agentMode)) out.agentMode = "OFF";
+    out.saverLevel = saverOf(out.saverLevel);
+    out.madeWith = madeOf(out.madeWith);
     // Guards used to work with the loop off. They are part of the loop now, so one that was on switches on the mildest loop.
     if (out.agentMode === "OFF" && out.activeLayers.some(isGuard)) out.agentMode = "SINGLE_AGENT";
     for (const k of ["agentTools","agentStop","agentCheck","agentState"]) out[k] = typeof out[k] === "string" ? out[k] : "";
@@ -2661,6 +2677,34 @@ void main(){
   }
   const loopSetup = () => ({ passes:state.agentMaxIter, stop:state.agentStop, tools:state.agentTools, check:state.agentCheck, file:state.agentState, stall:state.agentStall, layers:[...state.activeLayers] });
 
+  // Settings can change after a result was made. The script runs with the settings of now, and the other exports describe the result as it was made.
+  const madeWith = () => {
+    const loop = agentLoop(), ctx = contextRules(), mode = state.agentMode;
+    return {
+      text: [loop?.body || "", ctx?.body || "", !!ctx?.first],
+      loop: loop && { mode, maxIterations:state.agentMaxIter, stopCondition:oneLine(state.agentStop) || AGENT_MODES.find(m => m.id === mode).stop, checkCommand:oneLine(state.agentCheck), progressFile:oneLine(state.agentState), sameFailureLimit:state.activeLayers.includes("STALL_BREAKER") ? state.agentStall : 0, allowedTools:oneLine(state.agentTools), guards:state.activeLayers.filter(isGuard) },
+      rules: state.activeLayers.filter(x => !isGuard(x))
+    };
+  };
+  const setupChanged = () => !!state.enhancedPrompt && !!state.madeWith && String(state.madeWith.text) !== String(madeWith().text);
+  // Puts one section of a prompt in place of its old version, and leaves the rest alone.
+  function swapSection(text, title, was, now) {
+    const tag = title.toLowerCase().replace(/ /g, "_"), wrap = (body, tags) => tags ? `<${tag}>\n${body}\n</${tag}>` : `## ${title}\n${body}`;
+    const old = (was && [wrap(was, true), wrap(was, false)].find(x => text.includes(x)))
+      || text.match(new RegExp(`^<${tag}>\\n[\\s\\S]*?\\n</${tag}>|^## ${title}\\n[\\s\\S]*?(?=\\n\\n## |(?![\\s\\S]))`, "m"))?.[0];
+    if (old) {
+      const at = text.indexOf(old), before = text.slice(0, at), after = text.slice(at + old.length);
+      return now ? before + wrap(now, old[0] === "<") + after : (before.trimEnd() + after).trim();
+    }
+    if (!now) return text;
+    const last = text.search(/\n\n(?:## Read this last|<read_this_last>)\n/), at = last < 0 ? text.length : last;
+    return `${text.slice(0, at)}\n\n${wrap(now, /^<task>$/m.test(text))}${text.slice(at)}`;
+  }
+  function withCurrentSetup(text) {
+    const made = state.enhancedPrompt ? state.madeWith : null, was = made?.text || [], now = madeWith().text;
+    return made && !setupChanged() ? text : swapSection(swapSection(text, "Agent loop", was[0], now[0]), "Context rules", was[1], now[1]);
+  }
+
   // METACEPTION and Say No First are the last thing the AI reads. Each is an engine, and a switch that works with any other engine.
   // Only one can be on: one tells the AI to answer, the other tells it to refuse.
   const optIn = () => OPT_IN.includes(state.engineId) ? state.engineId : state.sayNo ? "say_no_first" : state.metaEnding ? "metaception" : "";
@@ -2995,7 +3039,7 @@ void main(){
         id: p.id || uid("cp"), custom: true, label: p.label || "Pipeline",
         steps: p.stepsLabel || p.steps || "", desc: p.description || p.desc || "",
         tech: p.techniqueId || p.tech || "meta_prompt", tpl: p.templateId || p.tpl || "architectural_xml",
-        saver: p.tokenSaverLevel || p.saver || "OFF", agent: (AGENT_MODES.find(m => m.id === (p.agentLoopConfig?.mode || p.agent)) || AGENT_MODES[0]).id, extra: p.extraConstraint || p.extra || "",
+        saver: saverOf(p.tokenSaverLevel || p.saver), agent: (AGENT_MODES.find(m => m.id === (p.agentLoopConfig?.mode || p.agent)) || AGENT_MODES[0]).id, extra: p.extraConstraint || p.extra || "",
         ...(c => c && typeof c === "object" ? { loop: { passes: clamp(Math.round(num(c.maxIterations)) || 3, 1, MAX_PASSES), stop: AGENT_MODES.some(m => m.stop === c.stopCondition) ? "" : oneLine(c.stopCondition), tools: oneLine(c.toolNames), check: oneLine(c.checkCommand), file: oneLine(c.stateFile), stall: clamp(Math.round(num(c.sameFailureLimit)) || 3, 2, 10), layers: Array.isArray(c.activeLayers) ? c.activeLayers.filter(x => typeof x === "string") : [] } } : {})(p.agentLoopConfig)
       }));
       state.customPipelines = mergeRows(state.customPipelines, added);
@@ -3078,10 +3122,9 @@ void main(){
 
   // A prompt can only ask an AI to stop. This script starts the agent for each pass, runs the check itself and holds the limits.
   function loopScript(prompt) {
-    const loop = agentLoop();
-    if (!loop) return "#!/usr/bin/env bash\necho 'No agent loop is on. Pick one in the Agent loop panel, then get this script again.'\nexit 1\n";
+    if (!agentLoop()) return "#!/usr/bin/env bash\necho 'No agent loop is on. Pick one in the Agent loop panel, then get this script again.'\nexit 1\n";
     const sh = (v) => `'${String(v).replace(/'/g, "'\\''")}'`, set = (name, v) => `[ -n "\${${name}+x}" ] || ${name}=${sh(v)}`;
-    const text = /<agent_loop>|^## Agent loop$/m.test(prompt) ? prompt : `${prompt}\n\n## Agent loop\n${loop.body}`;
+    const text = withCurrentSetup(prompt);
     let end = "PROMPT_END";
     while (text.split("\n").includes(end)) end += "_";
     return [
@@ -3196,8 +3239,7 @@ void main(){
     const sc = scorePrompt(out);
     if (fmt === "clean") return out;
     if (fmt === "loop_sh") return loopScript(out);
-    const loopOn = state.agentMode !== "OFF", rulesOn = state.activeLayers.filter(x => !isGuard(x));
-    const loop = loopOn ? { mode:state.agentMode, maxIterations:state.agentMaxIter, stopCondition:oneLine(state.agentStop) || AGENT_MODES.find(m => m.id === state.agentMode).stop, checkCommand:oneLine(state.agentCheck), progressFile:oneLine(state.agentState), sameFailureLimit:state.agentStall, allowedTools:oneLine(state.agentTools), guards:state.activeLayers.filter(isGuard) } : null;
+    const { loop, rules:rulesOn } = state.enhancedPrompt && state.madeWith || madeWith();
     if (fmt === "md") return `# ${tpl.title}\n\n- **Engine:** ${p.code} (${p.name})\n- **Target:** ${state.targetModel}\n- **Score:** ${sc.total}/100 (${sc.grade})\n- **Agent Loop:** ${loop ? `${loop.mode} (≤${loop.maxIterations}x)` : "Off"}\n\n---\n\n${out}`;
     if (fmt === "json") return JSON.stringify({ app:"Prompter Improver", engine:p.id, stack:resolveSynergy(state.engineId, state.rawPrompt).label, template:tpl.id, targetModel:state.targetModel, agentLoop:loop, contextRules:rulesOn, qualityScore:sc.total, prompt:out }, null, 2);
     if (fmt === "api_json") return JSON.stringify(apiRequest(state.byoProvider, state.byoProvider === "anthropic" ? [{ type:"text", text:out, cache_control:{ type:"ephemeral" } }] : out, "{{user_input}}"), null, 2);
@@ -3388,7 +3430,7 @@ void main(){
     $("#loopNote").innerHTML = on ? `<strong>${esc(m.label)}.</strong> In each pass:<ol style="margin:5px 0 0 18px; padding:0;">${m.steps.map(x => `<li>${esc(x)}</li>`).join("")}</ol>` : "For an AI that uses tools or works in steps. A plain question does not need one.";
     $("#loopFields").style.display = on ? "" : "none";
     for (const id of ["agentTools","agentStop","agentCheck","agentState"]) if (document.activeElement !== $("#" + id)) $("#" + id).value = state[id];
-    $("#agentStop").placeholder = m.stop;
+    $("#agentStopNote").textContent = `Blank means: ${m.stop || ""}`;
     $("#agentMaxIter").value = state.agentMaxIter; $("#agentIterVal").textContent = state.agentMaxIter;
     $("#agentStall").value = state.agentStall; $("#agentStallVal").textContent = state.agentStall;
     $("#stallField").style.display = state.activeLayers.includes("STALL_BREAKER") ? "" : "none";
@@ -3400,7 +3442,6 @@ void main(){
       const id = btn.dataset.layer;
       state.activeLayers = state.activeLayers.includes(id) ? state.activeLayers.filter(x => x !== id) : [...state.activeLayers, id];
       renderAgentControls(); saveState();
-      $(`[data-layer="${id}"]`).focus({ preventScroll:true });
     });
     const active = rules.filter(has), missing = on ? rules.filter(l => m.layers.includes(l.id) && !has(l)) : [];
     $("#contextBadge").textContent = active.length ? `${active.length} ON` : "OFF";
@@ -3408,6 +3449,7 @@ void main(){
     $("#contextHint").style.display = missing.length ? "" : "none";
     $("#contextHintText").textContent = `Often used with ${m.label}: ${missing.map(l => l.code).join(", ")}.`;
     $("#btnAddContext").onclick = () => { state.activeLayers = [...state.activeLayers, ...missing.map(l => l.id)]; renderAgentControls(); saveState(); $("#contextLayerStrip .chip").focus({ preventScroll:true }); };
+    loopSettingsChanged();
   }
 
   function renderCombinePanel() {
@@ -3463,7 +3505,7 @@ void main(){
     if (!p) return;
     state.engineId = p.tech;
     state.templateId = p.tpl;
-    state.saverLevel = p.saver || "OFF";
+    state.saverLevel = saverOf(p.saver);
     setLoop(p.agent, p);
     state.extraConstraint = p.extra || "";
     $("#activePipelineNote").textContent = `Active: ${p.label} (${p.steps})`;
@@ -3494,7 +3536,7 @@ void main(){
     if (!state.enhancedPrompt) return;
     const old = state.enhancedPrompt.trim(), from = state.rawPrompt.trim();
     if (from && old && !state.resultSaved && !state.history.some(h => h.enhanced === old)) saveHistoryRecord(from, old, scorePrompt(from).total, scorePrompt(old).total, "Edited");
-    state.enhancedPrompt = ""; $("#enhancedPrompt").value = "";
+    state.enhancedPrompt = ""; state.madeWith = null; $("#enhancedPrompt").value = "";
     $("#changelogCard").style.display = "none";
     $("#compileStatus").textContent = `Your draft changed, so its old result was cleared.${state.history.some(h => h.enhanced === old) ? " You can find it in History." : ""}`;
     setOutView(currentOutView);
@@ -3564,6 +3606,7 @@ void main(){
         }
       }
     }
+    loopSettingsChanged();
   }
 
   function renderExportPane() {
@@ -3574,6 +3617,12 @@ void main(){
     $("#diffContent").innerHTML = splitDiffOn
       ? buildSplitDiff(state.rawPrompt, state.enhancedPrompt)
       : buildWordDiff(state.rawPrompt, state.enhancedPrompt);
+  }
+
+  // Says so when the loop or the rules are no longer the ones in the result, and keeps an open export up to date.
+  function loopSettingsChanged() {
+    $("#staleNote").textContent = setupChanged() ? `You changed the agent loop or the context rules after this result was made. Improve again to use them here.${state.agentMode === "OFF" ? "" : " The loop script already does."}` : "";
+    if (currentOutView === "export") renderExportPane();
   }
 
   function setOutView(v) {
@@ -3596,7 +3645,7 @@ void main(){
   }
 
   function applyCompiledResult(text, changelog, stackLabel, sourceLabel) {
-    state.enhancedPrompt = text;
+    state.enhancedPrompt = text; state.madeWith = madeWith();
     lastChangelog = changelog || [];
     const el = $("#enhancedPrompt");
     // Fast smooth reveal animation unless reduced motion
@@ -3637,7 +3686,7 @@ void main(){
     const rec = {
       id: uid("h"), ts: Date.now(), raw: raw.trim(), enhanced: enh.trim(),
       engineId: state.engineId, stack: stack || techById(state.engineId).code,
-      tplId: state.templateId, target: state.targetModel,
+      tplId: state.templateId, target: state.targetModel, madeWith: state.madeWith,
       before, after, fav: false, tag: state.agentMode !== "OFF" ? "Agent" : "Prompt",
       notes: "", version: prev ? (prev.version || 1) + 1 : 1, parentId: prev ? prev.id : null
     };
@@ -3856,7 +3905,7 @@ void main(){
     });
     $$("[data-hload]").forEach(b => b.onclick = () => {
       const h = state.history.find(x => x.id === b.dataset.hload); if (!h) return;
-      state.rawPrompt = h.raw; state.enhancedPrompt = h.enhanced; state.resultSaved = true; state.engineId = h.engineId || "gepa"; state.templateId = h.tplId || "architectural_xml";
+      state.rawPrompt = h.raw; state.enhancedPrompt = h.enhanced; state.madeWith = madeOf(h.madeWith); state.resultSaved = true; state.engineId = h.engineId || "gepa"; state.templateId = h.tplId || "architectural_xml";
       $("#rawPrompt").value = h.raw; $("#enhancedPrompt").value = h.enhanced;
       renderSelects(); renderCombinePanel(); syncLiveMetrics(); saveState(); switchTab("studio");
       toast("Loaded version into Studio", "◷");
@@ -4390,9 +4439,10 @@ void main(){
       if (state.enhancedPrompt) toast("Improve your prompt again to use this change.", "✦");
     };
     $("#extraConstraint").oninput = (e) => { state.extraConstraint = e.target.value; saveState(); };
+    document.addEventListener("click", keepPlace);
     $("#agentMaxIter").oninput = (e) => { state.agentMaxIter = Number(e.target.value); $("#agentIterVal").textContent = state.agentMaxIter; renderAgentControls(); saveState(); };
     $("#agentStall").oninput = (e) => { state.agentStall = Number(e.target.value); renderAgentControls(); saveState(); };
-    for (const id of ["agentTools","agentStop","agentCheck","agentState"]) $("#" + id).oninput = (e) => { state[id] = e.target.value; saveState(); };
+    for (const id of ["agentTools","agentStop","agentCheck","agentState"]) $("#" + id).oninput = (e) => { state[id] = e.target.value; loopSettingsChanged(); saveState(); };
     $("#btnLoopScript").onclick = () => {
       if (!(state.enhancedPrompt || $("#rawPrompt").value).trim()) { toast("Write what the agent should do first.", "⚠"); $("#rawPrompt").focus(); return; }
       currentExportFmt = "loop_sh"; renderStudioStrips(); setOutView("export");
@@ -4688,7 +4738,7 @@ void main(){
     $("#btnLabClear").onclick = () => { labResult = null; $("#labChampCard").style.display = "none"; $("#labCandidatesCard").style.display = "none"; $("#labRunSummary").textContent = "Ready to simulate"; renderLab(); };
     $("#btnApplyChamp").onclick = () => {
       if (!labResult?.champion) return;
-      state.enhancedPrompt = labResult.champion.prompt; state.resultSaved = false;
+      state.enhancedPrompt = labResult.champion.prompt; state.madeWith = null; state.resultSaved = false;
       $("#enhancedPrompt").value = labResult.champion.prompt;
       syncLiveMetrics(); saveState(); switchTab("studio"); toast("Applied champion to Studio!", "♛");
     };
@@ -4749,7 +4799,7 @@ void main(){
       <div class="stack" style="gap:8px;">
         <input type="text" id="npLabel" placeholder="Short name (e.g. Security Review)" />
         <input type="text" id="npDesc" placeholder="When should you tap this pipeline?" />
-        <div class="muted">Captures: ${esc(techById(state.engineId).code)} + ${esc(templateById(state.templateId).title)} + Saver(${state.saverLevel}) + Agent loop(${state.agentMode}) + ${state.activeLayers.filter(x => !isGuard(x)).length} context rule(s)</div>
+        <div class="muted">Captures: ${esc(techById(state.engineId).code)} + ${esc(templateById(state.templateId).title)} + Saver(${esc(state.saverLevel)}) + Agent loop(${esc(state.agentMode)}) + ${state.activeLayers.filter(x => !isGuard(x)).length} context rule(s)</div>
         <button class="btn btn-primary" id="btnSaveNP">Save Pipeline</button>
       </div>
     `);

@@ -23,7 +23,9 @@ It improves prompts with no connection. History, settings and backups stay in th
 - **74 engines** add a named prompting method to your prompt, such as Chain-of-Verification, CO-STAR or Tree-of-Thoughts.
 - **Two methods of our own.** *METACEPTION* tells the AI that its prompt was improved automatically, and asks it to interpret, improve and check the prompt before answering. *Say No First* has the AI refuse and ask questions until it knows enough. Both are labeled weak and experimental for now. METACEPTION did not help in [our pilot study](research/metaception), on a small 1.7B model, and has not been tested on a strong one. Each has a switch under the prompt box, and both are off every time you open the app.
 - **26 short lessons** explain when to use them.
-- **Tools** for comparing versions, catching dropped rules, hiding secrets, saving skills, and exporting to Markdown, JSON or DSPy.
+- **Agent loops** for AI that works in passes: 10 loop types with a check command, limits and 6 guards. The loop script runs Claude Code or Codex on your computer pass by pass, runs your check and holds the limits. It lets the AI change files, so commit your work first.
+- **Context rules** tell the AI how to treat what it is given, with or without a loop.
+- **Tools** for comparing versions, catching dropped rules, hiding secrets, saving skills, and exporting to Markdown, JSON, YAML, `SKILL.md`, DSPy or a loop script.
 
 ## What it does not do
 
