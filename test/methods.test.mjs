@@ -105,7 +105,7 @@ test('METACEPTION and Say No First are off unless someone turns one on, and then
 });
 
 test('neither is on at launch, even after it was used last time', () => {
-  const load = vm.runInNewContext(`const localStorage = { getItem: () => null };
+  const load = vm.runInNewContext(`const localStorage = { getItem: () => null }, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
     ${between('  const TECHNIQUES = [', '  /* ==================== PERSISTENCE')}
     ${between('  const defaultState = ', '  let state = (() => {')}
     sanitizeLoadedState`, { DEFAULT_SKILLS: [], DEFAULT_CASES: [], DEFAULT_MODELS: {}, OLD_DEFAULTS: [], uid: () => 'x' });
